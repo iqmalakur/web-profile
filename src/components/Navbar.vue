@@ -28,7 +28,7 @@ const onMenuClick = () => {
         </a>
 
         <ul class="hidden md:flex space-x-6">
-          <li v-for="item in navItems">
+          <li v-for="item in navItems" :key="item.text">
             <a :href="item.href" class="text-gray-700 hover:text-black">{{
               item.text
             }}</a>
@@ -63,7 +63,11 @@ const onMenuClick = () => {
       :class="{ block: isMenuActive, hidden: !isMenuActive }"
     >
       <ul class="flex flex-col space-y-1 py-3">
-        <li v-for="item in navItems" class="bg-white px-4 hover:bg-gray-100">
+        <li
+          v-for="item in navItems"
+          :key="item.text"
+          class="bg-white px-4 hover:bg-gray-100"
+        >
           <a :href="item.href" class="block text-gray-700 py-2">{{
             item.text
           }}</a>
