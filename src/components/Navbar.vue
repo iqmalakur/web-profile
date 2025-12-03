@@ -21,7 +21,7 @@ const onMenuClick = () => {
         <a href="/" class="flex items-center space-x-3">
           <img
             src="/akurlogo_dark.svg"
-            alt="Logo"
+            alt="AKUR Logo Brand"
             class="w-8 h-8 rounded-full"
           />
           <span class="font-semibold text-lg text-gray-800">Iqmal AKUR</span>
