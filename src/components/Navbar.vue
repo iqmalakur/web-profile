@@ -62,8 +62,8 @@ const onMenuClick = () => {
       class="md:hidden bg-white shadow-md"
       :class="{ block: isMenuActive, hidden: !isMenuActive }"
     >
-      <ul class="flex flex-col space-y-1 px-4 py-3">
-        <li v-for="item in navItems">
+      <ul class="flex flex-col space-y-1 py-3">
+        <li v-for="item in navItems" class="bg-white px-4 hover:bg-gray-100">
           <a :href="item.href" class="block text-gray-700 py-2">{{
             item.text
           }}</a>
