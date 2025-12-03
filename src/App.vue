@@ -2,6 +2,7 @@
 import Navbar from "./components/Navbar.vue";
 import Hero from "./components/Hero.vue";
 import About from "./components/About.vue";
+import Skills from "./components/Skills.vue";
 </script>
 
 <template>
@@ -9,8 +10,7 @@ import About from "./components/About.vue";
   <Hero />
   <main>
     <About />
-    <h1 class="text-2xl font-bold">Konten Halaman</h1>
-    <p class="mt-4">Isi konten di sini...</p>
+    <Skills />
   </main>
 </template>
 
