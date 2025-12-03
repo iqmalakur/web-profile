@@ -49,7 +49,7 @@ const skills = [
         <div
           v-for="skill in skills"
           :key="skill.name"
-          class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-200 transition duration-300 flex items-center"
+          class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-200 hover:scale-105 hover:rotate-1 transition duration-300 flex items-center"
         >
           <img
             :src="`/skills/${skill.icon}`"
