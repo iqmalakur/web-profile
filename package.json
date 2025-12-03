@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.17",
+    "flowbite": "^4.0.1",
+    "flowbite-vue": "^0.2.2",
     "tailwindcss": "^4.1.17",
     "vue": "^3.5.24"
   },

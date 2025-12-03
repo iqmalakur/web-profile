@@ -1,7 +1,13 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import Navbar from "./components/Navbar.vue";
+</script>
 
 <template>
-  <h1 class="text-sky-600 text-5xl text-center">Hello World</h1>
+  <Navbar />
+  <main class="mt-20 p-4">
+    <h1 class="text-2xl font-bold">Konten Halaman</h1>
+    <p class="mt-4">Isi konten di sini...</p>
+  </main>
 </template>
 
 <style scoped></style>
