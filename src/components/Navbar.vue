@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-
-const navItems = [
-  { text: "About", href: "#about" },
-  { text: "Skills", href: "#skills" },
-  { text: "Portfolio", href: "#portfolio" },
-];
+import { navItems } from "../data/nav-item";
 
 const isMenuActive = ref(false);
 
