@@ -2,6 +2,7 @@
 import Navbar from "./components/Navbar.vue";
 import Hero from "./components/Hero.vue";
 import About from "./components/About.vue";
+import SocialMedia from "./components/SocialMedia.vue";
 import Skills from "./components/Skills.vue";
 import Portfolio from "./components/Portfolio.vue";
 import FooterComp from "./components/FooterComp.vue";
@@ -12,6 +13,7 @@ import FooterComp from "./components/FooterComp.vue";
   <Hero />
   <main>
     <About />
+    <SocialMedia />
     <Skills />
     <Portfolio />
   </main>
