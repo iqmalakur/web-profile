@@ -15,6 +15,14 @@ const canLoadMore = computed(() => {
 const loadMore = () => {
   limit.value += 4;
 };
+
+const isModalActive = ref(false);
+const modalImgSrc = ref("");
+
+const openModal = (src: string) => {
+  isModalActive.value = true;
+  modalImgSrc.value = src;
+};
 </script>
 
 <template>
@@ -43,7 +51,8 @@ const loadMore = () => {
             <img
               :src="`/portfolio/${project.mockup}`"
               :alt="`${project.name} mockup`"
-              class="w-full"
+              class="w-full cursor-zoom-in"
+              @click="openModal(project.mockup)"
             />
           </div>
 
@@ -125,4 +134,19 @@ const loadMore = () => {
       </div>
     </div>
   </section>
+
+  <div
+    :class="[
+      'fixed inset-0 transition  bg-black/70 flex justify-center items-center p-4 z-99',
+      isModalActive ? 'scale-100' : 'scale-0',
+    ]"
+    @click="isModalActive = false"
+  >
+    <img
+      :src="`/portfolio/${modalImgSrc}`"
+      id="modalImage"
+      class="max-w-[90%] max-h-[90%] rounded shadow-lg cursor-zoom-out"
+      @click="isModalActive = false"
+    />
+  </div>
 </template>
