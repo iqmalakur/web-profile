@@ -33,6 +33,15 @@ export const projects: Project[] = [
     githubBackend: "https://github.com/iqmalakur/chatloid-api",
   },
   {
+    name: "AkurBlog",
+    description:
+      "AkurBlog is a simple blog website built with Laravel. It allows users to read posts by category and provides basic article management with user authentication.",
+    mockup: "akurblog.png",
+    techStack: ["PHP", "Laravel", "MySQL", "Blade", "TailwindCSS", "Docker"],
+    liveDemo: "https://akurblog.onrender.com/",
+    github: "https://github.com/iqmalakur/akurblog",
+  },
+  {
     name: "TogetherSafe",
     description:
       "TogetherSafe is an Android-based application designed to enhance community safety. This application allows users to report incidents directly, display incident data on an interactive map, and provide safe route recommendations based on incident information collected through crowdsourcing mechanisms.",
