@@ -32,7 +32,7 @@
   <h2 id="about-heading">About me</h2>
   <div>
     <p>
-      I’m Iqmal Akbar Kurnia, a full-stack software engineer with a focus on backend development.
+      I’m Iqmal Akbar Kurnia, a software engineer.
       I enjoy building reliable systems and turning ideas into software that people can use.
     </p>
     <p>

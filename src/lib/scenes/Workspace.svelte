@@ -1,0 +1,255 @@
+<script lang="ts">
+  import { lazyScene } from "./lazy-scene";
+  import Monitor from "./desk/Monitor.svelte";
+  import type { createWorkspace } from "./desk/workspace";
+
+  let workspace = $state.raw<ReturnType<typeof createWorkspace>>();
+  let screen: HTMLDivElement;
+  let lamp: HTMLButtonElement;
+  let plant: HTMLButtonElement;
+  let focused = $state(false);
+  let lit = $state(true);
+  let dragging = $state(false);
+
+  async function load() {
+    const { createWorkspace } = await import("./desk/workspace");
+
+    return (host: HTMLElement) => {
+      const scene = createWorkspace(host, { screen, lamp, plant });
+      workspace = scene;
+      if (focused) scene.focus(true);
+
+      return () => {
+        scene.destroy();
+        workspace = undefined;
+        focused = false;
+        lit = true;
+        screen.removeAttribute("style");
+      };
+    };
+  }
+
+  function setFocus(active: boolean) {
+    if (focused === active) return;
+
+    focused = active;
+    workspace?.focus(active);
+  }
+
+  function toggleLight() {
+    lit = !lit;
+    workspace?.illuminate(lit);
+  }
+
+  function drag(node: HTMLElement) {
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    let pointer: number | undefined;
+    let lastX = 0;
+
+    node.addEventListener("pointerdown", (event) => {
+      if (!workspace || focused || !event.isPrimary || event.button !== 0) return;
+      if (event.target instanceof Element && event.target.closest("[data-monitor-control]")) return;
+
+      pointer = event.pointerId;
+      lastX = event.clientX;
+      dragging = false;
+    }, options);
+
+    node.addEventListener("pointermove", (event) => {
+      if (pointer !== event.pointerId || !event.buttons) return;
+
+      const delta = event.clientX - lastX;
+      if (!dragging && Math.abs(delta) < 5) return;
+
+      dragging = true;
+      if (!node.hasPointerCapture(event.pointerId)) node.setPointerCapture(event.pointerId);
+      workspace?.rotate(delta * 2.5 / node.clientWidth);
+      lastX = event.clientX;
+    }, options);
+
+    function end(event: PointerEvent) {
+      if (pointer !== event.pointerId) return;
+      pointer = undefined;
+      dragging = false;
+    }
+
+    window.addEventListener("pointerup", end, options);
+    window.addEventListener("pointercancel", end, options);
+    return { destroy: () => events.abort() };
+  }
+
+  function handleKeys(event: KeyboardEvent) {
+    if (event.key === "Escape" && focused) setFocus(false);
+  }
+</script>
+
+<svelte:window onkeydown={handleKeys} />
+
+<div class="workspace" class:ready={!!workspace} class:focused class:lit>
+  <div class="stage" class:dragging use:drag>
+    <div class="canvas-host" use:lazyScene={load} aria-hidden="true"></div>
+    <div class="screen" bind:this={screen}>
+      <Monitor {focused} onFocus={setFocus} />
+    </div>
+    <button
+      class="lamp"
+      type="button"
+      hidden={!workspace || focused}
+      bind:this={lamp}
+      aria-label="Desk lamp"
+      aria-pressed={lit}
+      onclick={toggleLight}
+    ></button>
+    <button
+      class="plant"
+      type="button"
+      hidden={!workspace || focused}
+      bind:this={plant}
+      aria-label="Rustle leaves"
+      onpointerenter={() => workspace?.rustle()}
+      onclick={() => workspace?.rustle()}
+    ></button>
+  </div>
+
+  <div class="controls">
+    {#if focused}
+      <button type="button" onclick={() => setFocus(false)}>← Back to desk</button>
+    {:else if workspace}
+      <button type="button" aria-label="Rotate left" onclick={() => workspace?.rotate(-0.2)}>←</button>
+      <span class="mouse">Drag to rotate</span>
+      <span class="touch">Swipe to rotate</span>
+      <button type="button" aria-label="Rotate right" onclick={() => workspace?.rotate(0.2)}>→</button>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .workspace {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 1.45;
+    container-type: inline-size;
+    isolation: isolate;
+  }
+
+  .ready:not(.focused) .stage {
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+  }
+
+  .canvas-host,
+  .canvas-host :global(canvas) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .workspace:not(.ready):not(.focused) .canvas-host {
+    background: url("/workspace.webp") center / contain no-repeat;
+  }
+
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 76% 3% 0;
+    background: radial-gradient(ellipse, #080402ea, transparent 68%);
+  }
+
+  .screen {
+    /* Match the monitor in the static render until WebGL takes over. */
+    position: absolute;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    top: 31.4542%;
+    left: 47.4598%;
+    transform: translate(-50%, -50%) perspective(100cqw) matrix3d(
+      .434229, -.038295, -.037038, 0,
+      .013794, .45395, -.022628, 0,
+      0, 0, 1, 0, 0, 0, 0, 1
+    );
+  }
+
+  .workspace:not(.ready).focused .screen {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(.824);
+  }
+
+  button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .plant, .lamp {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+  }
+
+  .plant {
+    width: 16%;
+    height: 27%;
+  }
+
+  .lamp {
+    width: 14%;
+    height: 24%;
+  }
+
+  .lit .lamp::before {
+    content: "";
+    position: absolute;
+    inset: -55%;
+    background: radial-gradient(ellipse, #ffb15152, #ff8e301f 31%, transparent 68%);
+    pointer-events: none;
+  }
+
+  .dragging, .dragging :global(*) {
+    cursor: grabbing !important;
+  }
+
+  .controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    color: #bcb2a6;
+    font-size: clamp(0.8rem, 1.05vw, 1.05rem);
+  }
+
+  .controls button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-size: inherit;
+  }
+
+  .controls button:hover {
+    color: var(--copper);
+  }
+
+  .touch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .mouse {
+      display: none;
+    }
+
+    .touch {
+      display: inline;
+    }
+  }
+</style>

@@ -11,6 +11,7 @@ Use a Node.js release supported by Vite and the pnpm version in `package.json`.
 pnpm install --frozen-lockfile
 pnpm dev
 pnpm check
+pnpm test:cube
 pnpm build
 pnpm preview
 ```
@@ -26,9 +27,30 @@ pnpm preview
 - Put project IDs in `highlightedIds` in the order they should appear on the home page.
 - Edit `src/lib/content/skills.ts` to manage the skill groups.
 
-The hero uses the original AKUR SVG geometry and GSAP timeline. The hero
-circuit and TogetherSafe illustration load Three.js when visible. Visitors
-with reduced motion or without WebGL receive the static artwork.
+The header uses the original static AKUR brand mark. The desktop scene and
+TogetherSafe illustration load Three.js when visible. Visitors with reduced
+motion or without WebGL see static artwork. The monitor displays the cube's
+TypeScript source and a simulated Vite terminal. Its Chrome view runs the
+3D cube directly in Svelte, including with the static desk image.
+
+Drag a center tile or the background to rotate the view. Swipe another tile
+to turn a layer. With the cube focused, the arrow keys rotate the view and
+F, B, R, L, U and D turn faces. Hold Shift to reverse a turn. Acak shuffles
+the cube. Solve reads the current stickers and uses the Kociemba two-phase
+solver in [cubejs](https://github.com/ldez/cubejs). The editor shows the same
+TypeScript source used by the worker.
+
+## Cube solver
+
+`pnpm build` generates the move and pruning tables in `kociemba.bin` before
+Vite builds the site. The binary is ignored by Git. `pnpm dev` generates it
+when missing. Run `pnpm test:cube` on Node 22.6+ to regenerate and test it.
+
+The home page starts a worker after the window load event. It fetches the
+hashed binary using the browser HTTP cache. Each proposed solution is checked
+against the 3D model before animation. While the worker loads, or if loading
+or solving fails, Solve reverses the recorded moves. Playback is capped at
+two seconds, separate from the worker's 2.5 second search timeout.
 
 ## Deployment
 

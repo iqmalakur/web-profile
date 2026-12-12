@@ -1,15 +1,44 @@
 import {
   BufferGeometry,
+  InstancedMesh,
   Line,
   LineBasicMaterial,
-  Material,
+  Mesh,
   OrthographicCamera,
+  Texture,
   Vector3,
   WebGLRenderer,
+  type Material,
   type Scene,
 } from "three";
 
 type Point = readonly [number, number, number?];
+
+export function disposeScene(scene: Scene) {
+  const materials = new Set<Material>();
+  const geometries = new Set<BufferGeometry>();
+  const textures = new Set<Texture>();
+
+  scene.traverse((object) => {
+    if (!(object instanceof Mesh || object instanceof Line)) return;
+
+    if (object instanceof InstancedMesh) object.dispose();
+    geometries.add(object.geometry);
+
+    const list = Array.isArray(object.material) ? object.material : [object.material];
+    for (const material of list) materials.add(material);
+  });
+
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) {
+    for (const value of Object.values(material)) {
+      if (value instanceof Texture) textures.add(value);
+    }
+    material.dispose();
+  }
+
+  for (const texture of textures) texture.dispose();
+}
 
 export function line(points: readonly Point[], color: number) {
   const geometry = new BufferGeometry().setFromPoints(
@@ -64,21 +93,7 @@ export function createStage(host: HTMLElement, scene: Scene) {
       intersection.disconnect();
       resize.disconnect();
 
-      const materials = new Set<Material>();
-      const geometries = new Set<BufferGeometry>();
-
-      scene.traverse((object) => {
-        if ("geometry" in object && object.geometry instanceof BufferGeometry) {
-          geometries.add(object.geometry);
-        }
-
-        if ("material" in object && object.material instanceof Material) {
-          materials.add(object.material);
-        }
-      });
-
-      for (const geometry of geometries) geometry.dispose();
-      for (const material of materials) material.dispose();
+      disposeScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

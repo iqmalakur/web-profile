@@ -13,6 +13,7 @@ build
 .vercel
 dist
 dist-ssr
+src/lib/scenes/desk/cube/kociemba.bin
 *.local
 
 # Editor directories and files

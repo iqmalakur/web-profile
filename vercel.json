@@ -3,5 +3,13 @@
   "framework": null,
   "buildCommand": "pnpm build",
   "outputDirectory": "build",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/_app/immutable/workers/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
 }

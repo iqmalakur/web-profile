@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+
+# The browser solver never uses the legacy npm CLI listed by cubejs.
+overrides:
+  "cubejs@1.3.2>npm": "-"
