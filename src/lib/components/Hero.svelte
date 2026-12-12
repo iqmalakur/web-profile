@@ -9,7 +9,9 @@
         <span class="role-dot" aria-hidden="true"></span> Software Engineer
       </p>
       <h1 id="hero-heading">Iqmal Akbar<br />Kurnia<span>.</span></h1>
-      <p class="intro">I build software for the web and mobile.</p>
+      <p class="intro">
+        I enjoy building software that helps me grow and makes life a little easier for others.
+      </p>
 
       <div class="hero-actions">
         <a class="button primary" href="#work">

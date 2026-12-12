@@ -26,6 +26,7 @@
 <svelte:window onkeydown={handleEscape} />
 
 {#snippet mainLinks()}
+  <a href="/#about" onclick={closeMenu}>About</a>
   <a
     href="/projects"
     aria-current={page.url.pathname === "/projects" ? "page" : undefined}
@@ -33,7 +34,6 @@
   >
     Projects
   </a>
-  <a href="/#about" onclick={closeMenu}>About</a>
 {/snippet}
 
 <a class="skip-link" href="#main-content">Skip to content</a>
