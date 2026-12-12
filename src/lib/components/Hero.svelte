@@ -1,5 +1,8 @@
 <script lang="ts">
   import Workspace from "$lib/scenes/Workspace.svelte";
+  import { messages } from "$lib/i18n";
+
+  const home = $derived(messages().home);
 </script>
 
 <section class="hero" aria-labelledby="hero-heading">
@@ -9,13 +12,11 @@
         <span class="role-dot" aria-hidden="true"></span> Software Engineer
       </p>
       <h1 id="hero-heading">Iqmal Akbar<br />Kurnia<span>.</span></h1>
-      <p class="intro">
-        I enjoy building software that helps me grow and makes life a little easier for others.
-      </p>
+      <p class="intro">{home.intro}</p>
 
       <div class="hero-actions">
         <a class="button primary" href="#work">
-          View selected work <span aria-hidden="true">↓</span>
+          {home.viewWork} <span aria-hidden="true">↓</span>
         </a>
         <a class="text-link light" href="https://github.com/iqmalakur">
           GitHub <span aria-hidden="true">↗</span>
@@ -81,6 +82,7 @@
 
   .intro {
     margin: 0;
+    text-wrap: balance;
     color: var(--ash);
     font-size: clamp(1rem, 1.68vw, 1.8rem);
   }

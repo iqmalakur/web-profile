@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { messages } from "$lib/i18n";
   import { onDestroy } from "svelte";
   import { orbit, swipeTurn } from "./drag";
   import { createCube, isSolved, turnCube } from "./model";
@@ -8,6 +9,7 @@
   import type { createSolver } from "./solver";
 
   let { solve }: { solve: ReturnType<typeof createSolver>["solve"] } = $props();
+  const cube = $derived(messages().cube);
   let destroyed = false;
 
   const rotations = ["rotateX", "rotateY", "rotateZ"];
@@ -25,7 +27,7 @@
   let history = $state.raw<Turn[]>([]);
   let active = $state.raw<{ turn: Turn; rotation: string }>();
   let busy = $state(false);
-  let announcement = $state("");
+  let announcement = $state<keyof typeof cube.status>();
   let frame: number | undefined;
   let view = $state.raw(new DOMMatrix().rotate(-29, 0, 0).rotate(0, -34, 0));
   let drag: {
@@ -115,8 +117,8 @@
     let index = 0;
 
     busy = true;
-    if (action === "scramble") announcement = "Scrambling cube";
-    if (action === "manual") announcement = "";
+    if (action === "scramble") announcement = "scrambling";
+    if (action === "manual") announcement = undefined;
 
     function animate(now: number) {
       const elapsed = Math.max(now - start, 0);
@@ -135,10 +137,10 @@
         frame = undefined;
         history = isSolved(cubies) ? [] : nextHistory;
         busy = false;
-        if (action === "kociemba") announcement = "Cube solved with Kociemba";
-        else if (action === "reverse") announcement = "Cube solved using move history";
-        else if (!history.length) announcement = "Cube solved";
-        else announcement = action === "manual" ? "Layer turned" : "Cube scrambled";
+        if (action === "kociemba") announcement = "kociemba";
+        else if (action === "reverse") announcement = "reverse";
+        else if (!history.length) announcement = "solved";
+        else announcement = action === "manual" ? "turned" : "scrambled";
         return;
       }
 
@@ -166,7 +168,7 @@
     if (busy || isSolved(cubies)) return;
 
     busy = true;
-    announcement = "Solving cube";
+    announcement = "solving";
     const moves = await solve(cubies);
     if (destroyed) return;
 
@@ -190,7 +192,7 @@
   <div
     class="viewport"
     role="application"
-    aria-label="3 by 3 cube. Arrow keys rotate the view. F B R L U D turn faces. Shift reverses a turn."
+    aria-label={cube.instructions}
     tabindex="0"
     onpointerdown={startDrag}
     onpointermove={moveDrag}
@@ -231,18 +233,18 @@
         <path d="M3 6h3c4 0 5 12 10 12h5m-4-4 4 4-4 4" />
         <path d="M3 18h3c1.3 0 2.4-1.1 3.4-2.8M14 8.8C14.8 7 15.3 6 17 6h4m-4-4 4 4-4 4" />
       </svg>
-      Acak
+      {cube.scramble}
     </button>
     <button type="button" aria-disabled={busy || history.length === 0} onclick={doSolve}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="M4 11a8 8 0 1 1 1.3 5.8M4 5v6h6m-.5 1.5 1.8 1.8 3.5-3.5" />
       </svg>
-      Solve
+      {cube.solve}
     </button>
-    <div class="hint">Drag center to rotate<br />Swipe tiles to turn</div>
+    <div class="hint">{cube.rotate}<br />{cube.turn}</div>
   </div>
 
-  <span class="status" role="status">{announcement}</span>
+  <span class="status" role="status">{announcement ? cube.status[announcement] : ""}</span>
 </div>
 
 <style>
@@ -336,16 +338,16 @@
   button {
     display: flex;
     align-items: center;
-    gap: 2.4cqw;
+    gap: 1.6cqw;
     box-sizing: border-box;
-    width: 26.4cqw;
+    width: 34cqw;
     min-height: 8.9cqw;
-    padding: 1.3cqw 3.1cqw;
+    padding: 1.3cqw 2.5cqw;
     border: 1px solid #637286;
     border-radius: 1.8cqw;
     background: #192433;
     color: #efebe5;
-    font: 650 4.15cqw/1.15 Inter, sans-serif;
+    font: 650 3.95cqw/1.15 Inter, sans-serif;
     letter-spacing: 0;
     cursor: pointer;
   }
@@ -386,7 +388,7 @@
 
   .hint {
     color: #c1cfdd;
-    font: 500 2.6cqw/1.4 Inter, sans-serif;
+    font: 500 2.5cqw/1.4 Inter, sans-serif;
   }
 
   .status {

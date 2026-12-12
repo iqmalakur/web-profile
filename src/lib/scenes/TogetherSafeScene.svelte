@@ -1,11 +1,9 @@
 <script lang="ts">
+  import { messages } from "$lib/i18n";
   import { lazyScene } from "./lazy-scene";
 
-  const steps = [
-    { title: "Report an incident", body: "A community member submits a report tied to a location." },
-    { title: "See reports on the map", body: "Incident markers show visitors where reports have been made." },
-    { title: "Compare a route", body: "A route recommendation uses incident data to guide the trip." },
-  ];
+  const map = $derived(messages().map);
+  const steps = $derived(map.steps);
 
   let step = $state(0);
   let showStep = $state<((step: number) => void) | undefined>();
@@ -30,9 +28,9 @@
 <section class="scene" aria-labelledby="map-heading">
   <div class="scene-copy">
     <p class="eyebrow">TogetherSafe</p>
-    <h2 id="map-heading">From report to route</h2>
+    <h2 id="map-heading">{map.title}</h2>
 
-    <div class="controls" aria-label="Explore the route example" role="group">
+    <div class="controls" aria-label={map.controls} role="group">
       {#each steps as item, index (item.title)}
         <button type="button" aria-pressed={step === index} onclick={() => { step = index; }}>
           {item.title}

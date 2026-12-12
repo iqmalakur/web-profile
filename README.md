@@ -13,8 +13,21 @@ pnpm dev
 pnpm check
 pnpm test:cube
 pnpm build
+pnpm test:i18n
 pnpm preview
 ```
+
+## Languages
+
+English uses the original URLs. Indonesian adds `/id` before each path, for
+example `/id/projects/panara`. Both languages share the same Svelte routes.
+The language switch preserves the current page, query string, and fragment.
+
+Edit interface copy in `src/lib/i18n/en.ts` and `src/lib/i18n/id.ts`.
+Project descriptions, labels, and image alt text use
+`{ en: "...", id: "..." }` alongside shared content in `src/lib/content/`.
+The Skills & Tools section uses the same English terms in both languages.
+Run `pnpm test:i18n` after building to check the generated HTML in both languages.
 
 ## Update content
 
@@ -35,7 +48,7 @@ TypeScript source and a simulated Vite terminal. Its Chrome view runs the
 
 Drag a center tile or the background to rotate the view. Swipe another tile
 to turn a layer. With the cube focused, the arrow keys rotate the view and
-F, B, R, L, U and D turn faces. Hold Shift to reverse a turn. Acak shuffles
+F, B, R, L, U and D turn faces. Hold Shift to reverse a turn. Scramble shuffles
 the cube. Solve reads the current stickers and uses the Kociemba two-phase
 solver in [cubejs](https://github.com/ldez/cubejs). The editor shows the same
 TypeScript source used by the worker.

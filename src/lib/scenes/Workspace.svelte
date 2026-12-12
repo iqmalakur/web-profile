@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { messages } from "$lib/i18n";
   import { lazyScene } from "./lazy-scene";
   import Monitor from "./desk/Monitor.svelte";
   import type { createWorkspace } from "./desk/workspace";
@@ -82,6 +83,8 @@
   function handleKeys(event: KeyboardEvent) {
     if (event.key === "Escape" && focused) setFocus(false);
   }
+
+  const desk = $derived(messages().desk);
 </script>
 
 <svelte:window onkeydown={handleKeys} />
@@ -97,7 +100,7 @@
       type="button"
       hidden={!workspace || focused}
       bind:this={lamp}
-      aria-label="Desk lamp"
+      aria-label={desk.lamp}
       aria-pressed={lit}
       onclick={toggleLight}
     ></button>
@@ -106,7 +109,7 @@
       type="button"
       hidden={!workspace || focused}
       bind:this={plant}
-      aria-label="Rustle leaves"
+      aria-label={desk.plant}
       onpointerenter={() => workspace?.rustle()}
       onclick={() => workspace?.rustle()}
     ></button>
@@ -114,12 +117,12 @@
 
   <div class="controls">
     {#if focused}
-      <button type="button" onclick={() => setFocus(false)}>← Back to desk</button>
+      <button type="button" onclick={() => setFocus(false)}>← {desk.back}</button>
     {:else if workspace}
-      <button type="button" aria-label="Rotate left" onclick={() => workspace?.rotate(-0.2)}>←</button>
-      <span class="mouse">Drag to rotate</span>
-      <span class="touch">Swipe to rotate</span>
-      <button type="button" aria-label="Rotate right" onclick={() => workspace?.rotate(0.2)}>→</button>
+      <button type="button" aria-label={desk.left} onclick={() => workspace?.rotate(-0.2)}>←</button>
+      <span class="mouse">{desk.drag}</span>
+      <span class="touch">{desk.swipe}</span>
+      <button type="button" aria-label={desk.right} onclick={() => workspace?.rotate(0.2)}>→</button>
     {/if}
   </div>
 </div>

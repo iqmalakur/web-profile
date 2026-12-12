@@ -3,9 +3,17 @@
   import { page } from "$app/state";
   import type { Snippet } from "svelte";
   import BrandMark from "$lib/brand/BrandMark.svelte";
+  import LanguageSwitch from "$lib/components/LanguageSwitch.svelte";
+  import { href, locale, messages } from "$lib/i18n";
   import "../style.css";
 
   let { children }: { children: Snippet } = $props();
+  const nav = $derived(messages().nav);
+
+  $effect(() => {
+    document.documentElement.lang = locale();
+  });
+
   let menuOpen = $state(false);
   let menuToggle: HTMLButtonElement;
 
@@ -26,38 +34,40 @@
 <svelte:window onkeydown={handleEscape} />
 
 {#snippet mainLinks()}
-  <a href="/#about" onclick={closeMenu}>About</a>
+  <a href={`${href("/")}#about`} onclick={closeMenu}>{nav.about}</a>
   <a
-    href="/projects"
-    aria-current={page.url.pathname === "/projects" ? "page" : undefined}
+    href={href("/projects")}
+    aria-current={page.url.pathname === href("/projects") ? "page" : undefined}
     onclick={closeMenu}
   >
-    Projects
+    {nav.projects}
   </a>
 {/snippet}
 
-<a class="skip-link" href="#main-content">Skip to content</a>
+<a class="skip-link" href="#main-content">{nav.skip}</a>
 
 <header class="site-header">
   <div class="header-inner">
-    <a class="site-brand" href="/" aria-label="AKUR home">
+    <a class="site-brand" href={href("/")} aria-label={nav.home}>
       <BrandMark />
     </a>
 
     <div class="header-actions">
-      <nav class="desktop-nav" aria-label="Main navigation">
+      <nav class="desktop-nav" aria-label={nav.main}>
         {@render mainLinks()}
       </nav>
 
+      <LanguageSwitch onOpen={closeMenu} />
+
       <a class="nav-contact" href="mailto:iakbarkurnia@gmail.com">
-        Get in touch <span aria-hidden="true">↗</span>
+        {nav.contact} <span aria-hidden="true">↗</span>
       </a>
 
       <button
         bind:this={menuToggle}
         class="menu-toggle"
         type="button"
-        aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+        aria-label={menuOpen ? nav.close : nav.open}
         aria-controls="mobile-nav"
         aria-expanded={menuOpen}
         onclick={() => (menuOpen = !menuOpen)}
@@ -73,7 +83,7 @@
         </svg>
       </button>
 
-      <nav id="mobile-nav" class="mobile-nav" aria-label="Main navigation" hidden={!menuOpen}>
+      <nav id="mobile-nav" class="mobile-nav" aria-label={nav.main} hidden={!menuOpen}>
         {@render mainLinks()}
       </nav>
     </div>
@@ -88,13 +98,13 @@
   <div class="shell">
     <div class="footer-main">
       <div>
-        <p class="eyebrow">Get in touch</p>
-        <h2>Have something in mind?</h2>
+        <p class="eyebrow">{nav.contact}</p>
+        <h2>{nav.invitation}</h2>
         <a class="email" href="mailto:iakbarkurnia@gmail.com">
           iakbarkurnia@gmail.com <span aria-hidden="true">↗</span>
         </a>
       </div>
-      <nav aria-label="Social links">
+      <nav aria-label={nav.social}>
         <a href="https://github.com/iqmalakur">GitHub <span aria-hidden="true">↗</span></a>
         <a href="https://www.linkedin.com/in/iqmalakur/">LinkedIn <span aria-hidden="true">↗</span></a>
         <a href="https://instagram.com/iqmal.akur">Instagram <span aria-hidden="true">↗</span></a>
@@ -233,6 +243,7 @@
     .header-inner {
       width: 87.2%;
       min-height: 4.25rem;
+      gap: 0.25rem;
     }
 
     .site-brand :global(svg) {
@@ -278,6 +289,20 @@
       display: flex;
       align-items: center;
       min-height: 2.75rem;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .nav-contact {
+      padding-inline: 0.65em;
+    }
+
+    .nav-contact span {
+      display: none;
+    }
+
+    .header-actions {
+      gap: 0.3rem;
     }
   }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { messages } from "$lib/i18n";
   import { onMount } from "svelte";
 
   type App = "code" | "chrome";
@@ -34,10 +35,12 @@
       window.removeEventListener("focus", syncClock);
     };
   });
+
+  const desk = $derived(messages().desk);
 </script>
 
 <div class="taskbar">
-  <div class="apps" role="group" aria-label="Monitor apps">
+  <div class="apps" role="group" aria-label={desk.apps}>
     <button
       type="button"
       aria-label="VS Code"
@@ -79,14 +82,14 @@
   {#if now}
     <time class="clock" datetime={now.toISOString()}>
       <span class="hour">
-        {now.toLocaleTimeString("en-GB", {
+        {now.toLocaleTimeString(desk.clockLocale, {
           hour: "2-digit",
           minute: "2-digit",
           hourCycle: "h23",
         })}
       </span>
       <span class="date">
-        {now.toLocaleDateString("en-GB", {
+        {now.toLocaleDateString(desk.clockLocale, {
           day: "2-digit",
           month: "2-digit",
           year: "numeric",

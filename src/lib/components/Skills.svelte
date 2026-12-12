@@ -3,10 +3,10 @@
   import { revealItems } from "$lib/motion/ui";
 </script>
 
-<section class="skills-section section" id="skills" aria-labelledby="skills-heading">
+<section class="skills-section section" id="skills" lang="en" aria-labelledby="skills-heading">
   <div class="shell">
     <div class="section-heading">
-      <h2 id="skills-heading">Skills &amp; tools</h2>
+      <h2 id="skills-heading">Skills &amp; Tools</h2>
     </div>
 
     <div class="skill-groups" use:revealItems>

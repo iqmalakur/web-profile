@@ -1,13 +1,17 @@
 <script lang="ts">
   import type { Project } from "$lib/content/projects";
+  import { locale, messages } from "$lib/i18n";
   import { galleryMotion } from "$lib/motion/ui";
 
   let { project }: { project: Project } = $props();
+  const lang = $derived(locale());
+  const text = $derived(messages().projects);
+
   let selected = $state(0);
   let direction = $state(1);
 
   const items = $derived([
-    { type: "image" as const, label: "Overview", ...project.cover },
+    { type: "image" as const, label: undefined, ...project.cover },
     ...(project.media ?? []),
   ]);
   const active = $derived(items[selected]);
@@ -29,7 +33,7 @@
     {#key active.src}
       <div class="media-frame" use:galleryMotion={direction}>
         {#if active.type === "image"}
-          <img src={active.src} alt={active.alt} decoding="async" fetchpriority="high" />
+          <img src={active.src} alt={active.alt[lang]} decoding="async" fetchpriority="high" />
         {:else}
           <!-- svelte-ignore a11y_media_has_caption (Projects with speech provide an optional caption track.) -->
           <video
@@ -38,13 +42,13 @@
             playsinline
             preload="none"
             poster={active.poster}
-            aria-label={active.label}
+            aria-label={active.label[lang]}
             use:pauseOnLeave
           >
             {#if active.captions}
               <track kind="captions" src={active.captions} srclang="en" label="English" />
             {/if}
-            <a href={active.src}>Download the screencast</a>
+            <a href={active.src}>{text.download}</a>
           </video>
         {/if}
       </div>
@@ -53,20 +57,22 @@
 
   {#if items.length > 1}
     <figcaption>
-      <div class="media-options" aria-label="Project media" role="group">
+      <div class="media-options" aria-label={text.media} role="group">
         {#each items as item, index (item.src)}
           <button type="button" aria-pressed={selected === index} onclick={() => select(index)}>
-            {item.label}
+            {item.label?.[lang] ?? text.overview}
           </button>
         {/each}
       </div>
       <a class="text-link" href={active.src}>
-        {active.type === "video" ? "Open video" : "Open image"} <span aria-hidden="true">↗</span>
+        {active.type === "video" ? text.openVideo : text.openImage} <span aria-hidden="true">↗</span>
       </a>
     </figcaption>
   {:else}
     <figcaption>
-      <a class="text-link" href={active.src}>Open full-size image <span aria-hidden="true">↗</span></a>
+      <a class="text-link" href={active.src}>
+        {text.fullSize} <span aria-hidden="true">↗</span>
+      </a>
     </figcaption>
   {/if}
 </figure>

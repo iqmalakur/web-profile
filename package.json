@@ -8,6 +8,7 @@
     "dev": "node scripts/build-cube.mjs --if-missing && vite",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "build": "node scripts/build-cube.mjs && vite build",
+    "test:i18n": "node --experimental-strip-types --test tests/i18n.test.mjs",
     "test:cube": "node scripts/build-cube.mjs && node --experimental-strip-types --test tests/cube.test.mjs",
     "preview": "vite preview"
   },

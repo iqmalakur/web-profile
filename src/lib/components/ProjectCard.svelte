@@ -1,24 +1,31 @@
 <script lang="ts">
   import type { Project } from "$lib/content/projects";
+  import { href, locale } from "$lib/i18n";
   import { cardMotion } from "$lib/motion/ui";
 
   let { project, featured = false }: { project: Project; featured?: boolean } = $props();
+  const lang = $derived(locale());
 </script>
 
 <article class:featured class:panara={project.id === "panara"} data-reveal>
-  <a href={`/projects/${project.id}`} use:cardMotion>
+  <a href={href(`/projects/${project.id}`)} use:cardMotion>
     <div class="cover">
       <div class="cover-frame" data-card-reveal>
-        <img src={project.cardImage ?? project.cover.src} alt={project.cover.alt} loading="lazy" decoding="async" />
+        <img
+          src={project.cardImage ?? project.cover.src}
+          alt={project.cover.alt[lang]}
+          loading="lazy"
+          decoding="async"
+        />
       </div>
     </div>
 
     <div class="card-copy">
       {#if project.category}
-        <p class="eyebrow">{project.category}</p>
+        <p class="eyebrow">{project.category[lang]}</p>
       {/if}
       <h3>{project.name}</h3>
-      <p>{project.summary}</p>
+      <p>{project.summary[lang]}</p>
       <span class="arrow-circle" aria-hidden="true">↗</span>
     </div>
   </a>

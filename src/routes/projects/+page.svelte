@@ -2,17 +2,20 @@
   import ProjectCard from "$lib/components/ProjectCard.svelte";
   import { projects } from "$lib/content/projects";
   import { revealItems } from "$lib/motion/ui";
+  import { messages } from "$lib/i18n";
+
+  const text = $derived(messages());
 </script>
 
 <svelte:head>
-  <title>Projects — Iqmal Akbar Kurnia</title>
-  <meta name="description" content="Browse software projects by Iqmal Akbar Kurnia." />
+  <title>{text.nav.projects} — Iqmal Akbar Kurnia</title>
+  <meta name="description" content={text.projects.description} />
 </svelte:head>
 
 <section class="shell section catalog">
   <header class="catalog-header">
-    <h1>Projects</h1>
-    <p>Web, mobile, and desktop software I’ve built.</p>
+    <h1>{text.nav.projects}</h1>
+    <p>{text.projects.intro}</p>
   </header>
 
   <div class="project-grid" use:revealItems>

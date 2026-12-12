@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { messages } from "$lib/i18n";
   import { version } from "vite/package.json";
   import solver from "./cube/kociemba.ts?raw";
   import facelets from "./cube/facelets.ts?raw";
@@ -33,10 +34,12 @@
       return { text, color };
     });
   }
+
+  const desk = $derived(messages().desk);
 </script>
 
 <div class="editor">
-  <div class="tabs" role="group" aria-label="Source files">
+  <div class="tabs" role="group" aria-label={desk.files}>
     {#each files as file (file.name)}
       <button
         type="button"
@@ -64,7 +67,7 @@
     </div>
   {/key}
 
-  <section class="terminal" aria-label="Terminal">
+  <section lang="en" class="terminal" aria-label="Terminal">
     <div class="panel-title">Terminal</div>
     <div class="prompt">$ npm run dev</div>
     <div><strong>VITE v{version}</strong> ready</div>

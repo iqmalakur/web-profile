@@ -1,0 +1,96 @@
+export const en = {
+  nav: {
+    about: "About",
+    projects: "Projects",
+    contact: "Get in touch",
+    invitation: "Have something in mind?",
+    languages: "Language",
+    skip: "Skip to content",
+    home: "AKUR home",
+    main: "Main navigation",
+    open: "Open navigation",
+    close: "Close navigation",
+    social: "Social links",
+  },
+  home: {
+    description: "The software engineering portfolio of Iqmal Akbar Kurnia.",
+    socialDescription: "Selected software projects and skills from Iqmal Akbar Kurnia.",
+    intro: "I enjoy building software that helps me grow and makes life a little easier for others.",
+    viewWork: "View selected work",
+    work: "Selected work",
+    about: "About me",
+    paragraphs: [
+      "I’m a software engineer who enjoys solving problems and building things that people find useful. " +
+        "I work across the stack, from developing new features to improving existing systems.",
+      "At work, I like to understand the problem before jumping into a solution. " +
+        "I often discuss ideas with my team, especially when something isn’t clear or I think " +
+        "there’s a better way to approach it. I’ve learned a lot from those conversations, " +
+        "often about things I wouldn’t have considered on my own.",
+      "Outside of work, a lot of what I build starts with curiosity. Sometimes I wonder if I could " +
+        "build something myself. Sometimes I just wish something worked a little differently. Seeing " +
+        "others find value in what I’ve built makes it even more rewarding.",
+      "Away from the keyboard, I enjoy archery. It challenges me to stay focused and consistent, " +
+        "but what I appreciate most is how it teaches me to be patient with my own progress.",
+    ],
+  },
+  projects: {
+    all: "All projects",
+    description: "Browse software projects by Iqmal Akbar Kurnia.",
+    intro: "Web, mobile, and desktop software I’ve built.",
+    overview: "Overview",
+    role: "Role",
+    resources: "Project resources",
+    technologies: "Technologies",
+    links: "Project links",
+    media: "Project media",
+    download: "Download the screencast",
+    openVideo: "Open video",
+    openImage: "Open image",
+    fullSize: "Open full-size image",
+    browse: "Browse projects",
+    missing: "Project not found",
+    notFound: "Page not found",
+    unavailable: "Page unavailable",
+  },
+  map: {
+    title: "From report to route",
+    controls: "Explore the route example",
+    steps: [
+      { title: "Report an incident", body: "A community member submits a report tied to a location." },
+      { title: "See reports on the map", body: "Incident markers show visitors where reports have been made." },
+      { title: "Compare a route", body: "A route recommendation uses incident data to guide the trip." },
+    ],
+  },
+  desk: {
+    lamp: "Desk lamp",
+    plant: "Rustle leaves",
+    back: "Back to desk",
+    left: "Rotate left",
+    right: "Rotate right",
+    drag: "Drag to rotate",
+    swipe: "Swipe to rotate",
+    apps: "Monitor apps",
+    editor: "Source editor",
+    files: "Source files",
+    demo: "Cube demo",
+    enlarge: "Enlarge monitor",
+    minimize: "Minimize monitor",
+    clockLocale: "en-GB",
+  },
+  cube: {
+    scramble: "Scramble",
+    solve: "Solve",
+    rotate: "Drag center to rotate",
+    turn: "Swipe tiles to turn",
+    instructions: "3 by 3 cube. Arrow keys rotate the view. F B R L U D turn faces. Shift reverses a turn.",
+    status: {
+      scrambling: "Scrambling cube",
+      scrambled: "Cube scrambled",
+      solving: "Solving cube",
+      kociemba: "Cube solved with Kociemba",
+      reverse: "Cube solved using move history",
+      solved: "Cube solved",
+      turned: "Layer turned",
+    },
+  },
+};

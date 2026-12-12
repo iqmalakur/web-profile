@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { messages } from "$lib/i18n";
   import { onMount, tick } from "svelte";
   import Cube from "./cube/Cube.svelte";
   import { createSolver } from "./cube/solver";
@@ -28,6 +29,8 @@
     await tick();
     windowPane.focus({ preventScroll: true });
   }
+
+  const desk = $derived(messages().desk);
 </script>
 
 <div class="desktop" class:focused>
@@ -36,7 +39,7 @@
     class="window"
     tabindex="-1"
     role="group"
-    aria-label={active === "code" ? "Source editor" : "Cube demo"}
+    aria-label={active === "code" ? desk.editor : desk.demo}
     inert={!focused}
   >
     <div class="app" hidden={active !== "code"}>
@@ -58,14 +61,14 @@
     <button
       type="button"
       class="enlarge"
-      aria-label="Enlarge monitor"
+      aria-label={desk.enlarge}
       onclick={() => enter(active)}
     ></button>
   {:else}
     <button
       type="button"
       class="minimize"
-      aria-label="Minimize monitor"
+      aria-label={desk.minimize}
       onclick={() => onFocus(false)}
     >
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">

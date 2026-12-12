@@ -4,45 +4,35 @@
   import Skills from "$lib/components/Skills.svelte";
   import { highlightedProjects } from "$lib/content/projects";
   import { revealItems } from "$lib/motion/ui";
+  import { href, messages } from "$lib/i18n";
+
+  const home = $derived(messages().home);
 </script>
 
 <svelte:head>
   <title>Iqmal Akbar Kurnia — Software Engineer</title>
-  <meta name="description" content="The software engineering portfolio of Iqmal Akbar Kurnia." />
+  <meta name="description" content={home.description} />
   <meta property="og:title" content="Iqmal Akbar Kurnia — Software Engineer" />
-  <meta property="og:description" content="Selected software projects and skills from Iqmal Akbar Kurnia." />
+  <meta property="og:description" content={home.socialDescription} />
 </svelte:head>
 
 <Hero />
 
 <section class="shell section about-section" id="about" aria-labelledby="about-heading">
-  <h2 id="about-heading">About me</h2>
+  <h2 id="about-heading">{home.about}</h2>
   <div>
-    <p>
-      I’m a software engineer who enjoys solving problems and building things that people find
-      useful. I work across the stack, from developing new features to improving existing systems.
-    </p>
-    <p>
-      I like to understand the why behind what I build. Working with others has taught me to
-      question assumptions, share ideas, and recognize when an improvement isn’t worth the
-      complexity it adds.
-    </p>
-    <p>
-      Outside of work, a lot of what I build starts with curiosity. Sometimes I wonder if I could
-      build something myself. Sometimes I just wish something worked a little differently. Seeing
-      others find value in what I’ve built makes it even more rewarding.
-    </p>
-    <p>
-      Away from the keyboard, I enjoy archery. It challenges me to stay focused and consistent,
-      but what I appreciate most is how it teaches me to be patient with my own progress.
-    </p>
+    {#each home.paragraphs as paragraph}
+      <p>{paragraph}</p>
+    {/each}
   </div>
 </section>
 
 <section class="shell section" id="work" aria-labelledby="work-heading">
   <div class="section-heading">
-    <h2 id="work-heading">Selected work</h2>
-    <a class="text-link" href="/projects">All projects <span aria-hidden="true">↗</span></a>
+    <h2 id="work-heading">{home.work}</h2>
+    <a class="text-link" href={href("/projects")}>
+      {messages().projects.all} <span aria-hidden="true">↗</span>
+    </a>
   </div>
 
   <div class="project-grid" use:revealItems>

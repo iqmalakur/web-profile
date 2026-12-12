@@ -1,10 +1,13 @@
 <script lang="ts">
   import ProjectGallery from "$lib/components/ProjectGallery.svelte";
   import TogetherSafeScene from "$lib/scenes/TogetherSafeScene.svelte";
+  import { href, locale, messages } from "$lib/i18n";
   import { detailMotion } from "$lib/motion/ui";
   import type { PageProps } from "./$types";
 
   let { data }: PageProps = $props();
+  const lang = $derived(locale());
+  const text = $derived(messages().projects);
   const project = $derived(data.project);
   const primaryLink = $derived(
     project.links?.find((link) => link.type === "demo") ??
@@ -15,24 +18,26 @@
 
 <svelte:head>
   <title>{project.name} — Iqmal Akbar Kurnia</title>
-  <meta name="description" content={project.summary} />
+  <meta name="description" content={project.summary[lang]} />
   <meta property="og:title" content={project.name} />
-  <meta property="og:description" content={project.summary} />
+  <meta property="og:description" content={project.summary[lang]} />
 </svelte:head>
 
 {#key project.id}
   <article class="shell section detail" use:detailMotion>
-    <a class="text-link back" href="/projects"><span aria-hidden="true">←</span> All projects</a>
+    <a class="text-link back" href={href("/projects")}>
+      <span aria-hidden="true">←</span> {text.all}
+    </a>
 
     <header class="detail-heading" data-detail-heading>
       {#if project.category}
-        <p class="eyebrow">{project.category}</p>
+        <p class="eyebrow">{project.category[lang]}</p>
       {/if}
       <h1>{project.name}</h1>
-      <p class="lead">{project.summary}</p>
+      <p class="lead">{project.summary[lang]}</p>
       {#if primaryLink}
         <a class="button primary-link" href={primaryLink.href}>
-          {primaryLink.label}
+          {primaryLink.label[lang]}
           <span aria-hidden="true">{primaryLink.type === "download" ? "↓" : "↗"}</span>
         </a>
       {/if}
@@ -44,16 +49,16 @@
 
     <div class="detail-info">
       <section aria-labelledby="overview-heading">
-        <h2 id="overview-heading">Overview</h2>
-        <p>{project.description ?? project.summary}</p>
+        <h2 id="overview-heading">{text.overview}</h2>
+        <p>{(project.description ?? project.summary)[lang]}</p>
         {#if project.role}
-          <p><strong>Role</strong> · {project.role}</p>
+          <p><strong>{text.role}</strong> · {project.role[lang]}</p>
         {/if}
       </section>
 
-      <aside class="project-facts" aria-label="Project resources">
+      <aside class="project-facts" aria-label={text.resources}>
         {#if project.technologies?.length}
-          <h2>Technologies</h2>
+          <h2>{text.technologies}</h2>
           <ul class="technology-list">
             {#each project.technologies as technology (technology)}
               <li>{technology}</li>
@@ -62,12 +67,12 @@
         {/if}
 
         {#if resourceLinks?.length}
-          <h2>Project links</h2>
+          <h2>{text.links}</h2>
           <ul class="link-list">
             {#each resourceLinks as link (link.href)}
               <li>
                 <a href={link.href}>
-                  {link.label} <span aria-hidden="true">{link.type === "download" ? "↓" : "↗"}</span>
+                  {link.label[lang]} <span aria-hidden="true">{link.type === "download" ? "↓" : "↗"}</span>
                 </a>
               </li>
             {/each}

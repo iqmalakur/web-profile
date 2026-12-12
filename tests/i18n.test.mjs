@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+import { projects } from "../src/lib/content/projects.ts";
+import { skillGroups } from "../src/lib/content/skills.ts";
+import { en } from "../src/lib/i18n/en.ts";
+import { id } from "../src/lib/i18n/id.ts";
+
+const pages = ["", "/projects", ...projects.map((project) => `/projects/${project.id}`)];
+
+for (const [lang, text] of Object.entries({ en, id })) {
+  const prefix = lang === "id" ? "/id" : "";
+
+  for (const path of pages) {
+    const url = prefix + path || "/";
+
+    test(`${url} has localized content and matching language links`, async () => {
+      const file = url === "/" ? "/index" : url;
+      const project = projects.find((item) => path === `/projects/${item.id}`);
+
+      const html = await readFile(new URL(`../build${file}.html`, import.meta.url), "utf8");
+
+      assert.ok(html.includes(`<html lang="${lang}">`));
+      assert.ok(html.includes(`href="${prefix}/projects"`));
+      assert.ok(html.includes(`href="${prefix || "/"}#about"`));
+      assert.ok(html.includes(`hreflang="en" href="${path || "/"}"`));
+      assert.ok(html.includes(`hreflang="id" href="/id${path}"`));
+      assert.ok(html.includes(text.nav.invitation));
+      assert.doesNotMatch(html, /\[object Object\]/);
+
+      if (project) {
+        assert.ok(html.includes(project.summary[lang]));
+        assert.ok(html.includes(project.cover.alt[lang]));
+        assert.ok(html.includes(text.projects.technologies));
+
+        for (const link of project.links ?? []) {
+          assert.ok(html.includes(link.label[lang]));
+        }
+      } else if (path === "/projects") {
+        assert.ok(html.includes(text.projects.intro));
+
+        for (const { id } of projects) {
+          assert.ok(html.includes(`href="${prefix}/projects/${id}"`));
+        }
+      } else {
+        assert.ok(html.includes(text.home.intro));
+        assert.ok(html.includes("Skills &amp; Tools"));
+
+        for (const group of skillGroups) {
+          assert.ok(html.includes(group.name.replaceAll("&", "&amp;")));
+        }
+
+        for (const paragraph of text.home.paragraphs) {
+          assert.ok(html.includes(paragraph));
+        }
+      }
+    });
+  }
+}
