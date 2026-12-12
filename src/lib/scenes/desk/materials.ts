@@ -93,5 +93,6 @@ export function contactShadows(desk: Group) {
     shadow.position.set(x, y + 0.008, z);
     shadow.rotation.x = -Math.PI / 2;
     desk.add(shadow);
+    return shadow;
   };
 }

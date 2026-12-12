@@ -1,10 +1,12 @@
 import {
   DirectionalLight,
+  ExtrudeGeometry,
   Group,
   HemisphereLight,
   Mesh,
   MeshStandardMaterial,
   PointLight,
+  Shape,
   SpotLight,
   type Material,
   type Object3D,
@@ -27,16 +29,67 @@ function slab(material: Material, width: number, height: number, depth: number, 
   return new Mesh(new RoundedBoxGeometry(width, height, depth, 3, radius), material);
 }
 
+function createMonitorStand(desk: Group, graphite: Material, black: Material) {
+  const stand = place(desk, new Group(), 0, 0.65, -1.34);
+
+  // A single casting joins the two splayed feet to a short rear support.
+  const footprint = new Shape();
+  footprint.moveTo(-0.15, 0.41);
+  footprint.lineTo(0.15, 0.41);
+  footprint.lineTo(0.23, 0.055);
+  footprint.lineTo(1.94, -0.82);
+  footprint.lineTo(1.87, -0.99);
+  footprint.lineTo(0.13, -0.23);
+  footprint.lineTo(-0.13, -0.23);
+  footprint.lineTo(-1.87, -0.99);
+  footprint.lineTo(-1.94, -0.82);
+  footprint.lineTo(-0.23, 0.055);
+  footprint.closePath();
+
+  const base = new ExtrudeGeometry(footprint, {
+    depth: 0.082,
+    bevelThickness: 0.016,
+    bevelSize: 0.018,
+    bevelSegments: 2,
+  });
+  base.rotateX(-Math.PI / 2);
+  place(stand, new Mesh(base, graphite), 0, 0.016, 0);
+
+  const neck = slab(graphite, 0.52, 1.72, 0.33, 0.065);
+  const positions = neck.geometry.getAttribute("position");
+  for (let i = 0; i < positions.count; i++) {
+    const height = positions.getY(i) / 1.72 + 0.5;
+    positions.setX(i, positions.getX(i) * (1 - 0.44 * height));
+  }
+  neck.geometry.computeVertexNormals();
+  place(stand, neck, 0, 0.91, -0.01);
+  place(stand, slab(black, 0.205, 0.97, 0.04, 0.019), 0, 0.73, 0.141);
+}
+
 function createMonitor(desk: Group) {
-  const metal = new MeshStandardMaterial({ color: 0x716d68, metalness: 0.4, roughness: 0.32 });
-  const bezel = new MeshStandardMaterial({ color: 0x151414, roughness: 0.38 });
-  place(desk, slab(metal, 1.78, 0.07, 1.02), 0, 0.685, -1.04);
-  place(desk, slab(metal, 0.51, 1.58, 0.18), 0, 1.5, -1.18);
+  const graphite = new MeshStandardMaterial({
+    color: 0x303136,
+    metalness: 0.22,
+    roughness: 0.48,
+  });
+  const black = new MeshStandardMaterial({ color: 0x101115, roughness: 0.42 });
+  createMonitorStand(desk, graphite, black);
 
   const frame = place(desk, new Group(), 0, 3.1, -1.04);
   frame.rotation.x = -0.085;
-  place(frame, slab(metal, 5.77, 3.39, 0.23, 0.1), 0, -0.02, 0);
-  place(frame, slab(bezel, 5.735, 3.355, 0.1, 0.05), 0, -0.02, 0.087);
+  const height = screenWidth * 9 / 16;
+  const rim = 0.066;
+  const chin = 0.185;
+  const width = screenWidth + rim * 2;
+  const center = (rim - chin) / 2;
+
+  place(frame, slab(black, 3.8, 1.85, 0.32, 0.15), 0, -0.61, -0.13);
+  place(frame, slab(graphite, width, height + rim + chin, 0.16, 0.029), 0, center, 0.035);
+  place(frame, slab(black, width - 0.026, height + 0.096, 0.035, 0.013), 0, 0, 0.12);
+  const lowerEdge = -(height + chin) / 2;
+  place(frame, slab(graphite, width, chin, 0.074, 0.015), 0, lowerEdge, 0.116);
+  const power = new MeshStandardMaterial({ emissive: 0xb5d8ff });
+  place(frame, slab(power, 0.038, 0.014, 0.012), 2.63, lowerEdge - 0.029, 0.154);
 
   return place(frame, new Group(), 0, 0, 0.14);
 }
@@ -119,14 +172,17 @@ export function createDeskModel(scene: Scene) {
   const plant = place(desk, createPlant(), -3.86, 0, -1.07);
   plant.scale.set(1.09, 1.1, 1.09);
   place(desk, createMug(), -3.57, 0, 0.7).rotation.y = -0.3;
-  place(desk, createTarget(), 2.04, 0.65, -0.52).rotation.y = -0.17;
+  place(desk, createTarget(), 2.39, 0.65, -0.57).rotation.y = -0.17;
   const lamp = place(desk, createLamp(), 4.13, 0, -1);
   const shadow = contactShadows(desk);
   shadow(0, 0, -0.92, 7.5, 3.3);
-  shadow(0, 0.65, -1.02, 3.05, 1.49);
-  shadow(2.04, 0.65, -0.58, 1.22, 0.64);
+  shadow(0, 0.65, -1.31, 1.55, 1.05);
+  for (const side of [-1, 1]) {
+    shadow(side * 0.98, 0.65, -0.84, 2.58, 0.51).rotation.z = -side * 0.44;
+  }
+  shadow(2.39, 0.65, -0.63, 1.22, 0.64);
   shadow(-0.34, 0.06, 1.04, 5.3, 2.2);
-  shadow(2.42, 0.06, 1.06, 1.08, 1.5);
+  shadow(2.42, 0.06, 1.06, 1.17, 1.82);
   shadow(-3.94, 0, -1.07, 2.12, 2.06);
   shadow(-3.57, 0, 0.7, 1.42, 1.25);
   shadow(4.13, 0, -1, 1.59, 1.56);

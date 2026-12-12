@@ -5,7 +5,7 @@ type KeyDefinition = readonly [
   code: string,
   legend: string,
   units?: number,
-  finish?: "graphite" | "copper",
+  charcoal?: boolean,
 ];
 
 type Key = {
@@ -14,105 +14,119 @@ type Key = {
   x: number;
   z: number;
   width: number;
-  finish?: KeyDefinition[3];
+  charcoal: boolean;
 };
 
 const pitch = 0.207;
-const capWidth = pitch - 0.025;
-const capDepth = 0.17;
+const capGap = 0.018;
+const capWidth = pitch - capGap;
+const capDepth = 0.183;
 const capHeight = 0.094;
-const capCenter = 0.194;
+const capCenter = 0.186;
 const legendHeight = capCenter + capHeight / 2 + 0.001;
-const keyTravel = 0.035;
+const keyTravel = 0.032;
 
 function letters(row: string): KeyDefinition[] {
   return Array.from(row, (letter) => [`Key${letter}`, letter]);
 }
 
-function modifier(code: string, legend: string, width = 1): KeyDefinition {
-  return [code, legend, width, "graphite"];
-}
-
 const keyRows: KeyDefinition[][] = [
   [
-    ["Escape", "Esc", 1, "copper"],
+    ["Escape", "Esc", 1, true],
     ...Array.from({ length: 12 }, (_, index): KeyDefinition => {
       const label = `F${index + 1}`;
-      return [label, label, 1, index >= 4 && index < 8 ? "graphite" : undefined];
+      return [label, label];
     }),
-    modifier("Delete", "Del"),
+    ["Delete", "Del"],
   ],
   [
-    ["Backquote", "`"],
-    ...Array.from("1234567890", (digit): KeyDefinition => [`Digit${digit}`, digit]),
-    ["Minus", "−"],
-    ["Equal", "="],
-    modifier("Backspace", "⌫", 2),
-    modifier("Home", "Home"),
+    ["Backquote", "` ~"],
+    ...Array.from("1234567890", (digit, index): KeyDefinition => [
+      `Digit${digit}`, `${digit} ${"!@#$%^&*()"[index]}`,
+    ]),
+    ["Minus", "- _"],
+    ["Equal", "= +"],
+    ["Backspace", "←", 2],
   ],
   [
-    modifier("Tab", "Tab", 1.5),
+    ["Tab", "Tab", 1.5],
     ...letters("QWERTYUIOP"),
-    ["BracketLeft", "["],
-    ["BracketRight", "]"],
-    ["Backslash", "\\", 1.5],
-    modifier("PageUp", "PgUp"),
+    ["BracketLeft", "[ {"],
+    ["BracketRight", "] }"],
+    ["Backslash", "\\ |", 1.5],
   ],
   [
-    modifier("CapsLock", "Caps", 1.75),
+    ["CapsLock", "Caps", 1.75],
     ...letters("ASDFGHJKL"),
-    ["Semicolon", ";"],
-    ["Quote", "'"],
-    modifier("Enter", "↵", 2.25),
-    modifier("PageDown", "PgDn"),
+    ["Semicolon", "; :"],
+    ["Quote", "' \""],
+    ["Enter", "Enter", 2.25, true],
   ],
   [
-    modifier("ShiftLeft", "Shift", 2.25),
+    ["ShiftLeft", "Shift", 2.25],
     ...letters("ZXCVBNM"),
-    ["Comma", ","],
-    ["Period", "."],
-    ["Slash", "/"],
-    modifier("ShiftRight", "Shift", 1.75),
-    modifier("ArrowUp", "↑"),
-    modifier("End", "End"),
+    ["Comma", ", <"],
+    ["Period", ". >"],
+    ["Slash", "/ ?"],
+    ["ShiftRight", "Shift", 1.75],
   ],
   [
-    modifier("ControlLeft", "Ctrl", 1.25),
-    modifier("MetaLeft", "⌘", 1.25),
-    modifier("AltLeft", "Alt", 1.25),
-    ["Space", "", 6.25],
-    modifier("AltRight", "Alt"),
-    modifier("ContextMenu", "Fn"),
-    modifier("ControlRight", "Ctrl"),
-    modifier("ArrowLeft", "←"),
-    modifier("ArrowDown", "↓"),
-    modifier("ArrowRight", "→"),
+    ["ControlLeft", "Ctrl", 1.25],
+    ["MetaLeft", "Win", 1.25],
+    ["AltLeft", "Alt", 1.25],
+    ["Space", "", 6.25, true],
+    ["AltRight", "Alt"],
+    ["ContextMenu", "Fn"],
+    ["ControlRight", "Ctrl"],
   ],
 ];
 
-function layoutKeys(): Key[] {
-  return keyRows.flatMap((row, rowIndex) => {
-    let left = -8 * pitch;
+const rowCenters = [-0.55, -0.296, -0.09, 0.116, 0.322, 0.528];
 
-    return row.map(([code, legend, units = 1, finish], columnIndex) => {
+function placeKey(
+  [code, legend, units = 1, charcoal = false]: KeyDefinition,
+  x: number,
+  z: number,
+): Key {
+  return { code, legend, x, z, width: units * pitch - capGap, charcoal };
+}
+
+function layoutKeys(): Key[] {
+  const keys = keyRows.flatMap((row, rowIndex) => {
+    let left = -1.692;
+
+    return row.map((definition, columnIndex) => {
       if (rowIndex === 0 && [1, 5, 9, 13].includes(columnIndex)) {
-        left += (pitch * 2) / 4;
+        left += 0.049;
       }
 
-      const width = units * pitch;
-      const key = {
-        code,
-        legend,
-        width: width - 0.025,
-        x: left + width / 2,
-        z: (rowIndex - 2.5) * 0.201,
-        finish,
-      };
-
+      const width = (definition[2] ?? 1) * pitch;
+      const key = placeKey(definition, left + width / 2, rowCenters[rowIndex]);
       left += width;
       return key;
     });
   });
+
+  const navigation: KeyDefinition[] = [
+    ["Insert", "Ins"],
+    ["Home", "Home"],
+    ["PageUp", "PgUp"],
+    ["PageDown", "PgDn"],
+    ["End", "End"],
+  ];
+  const arrows: KeyDefinition[] = [
+    ["ArrowLeft", "←"],
+    ["ArrowDown", "↓"],
+    ["ArrowRight", "→"],
+  ];
+  const downArrowX = 1.332;
+
+  return [
+    ...keys,
+    ...navigation.map((definition, index) => placeKey(definition, 1.592, rowCenters[index])),
+    placeKey(["ArrowUp", "↑"], downArrowX, 0.373),
+    ...arrows.map((definition, index) => placeKey(definition, downArrowX + (index - 1) * pitch, 0.579)),
+  ];
 }
 
 function createKeycaps(keys: Key[]) {
@@ -138,9 +152,8 @@ function createKeycaps(keys: Key[]) {
   const transform = new THREE.Object3D();
   const color = new THREE.Color();
   const updateKey = (key: Key, index: number, down: boolean) => {
-    const finish = key.finish === "graphite" ? 0x393532 : 0xc67a49;
-    const restingColor = key.finish ? finish : 0xd3bfa4;
-    mesh.setColorAt(index, color.setHex(down ? 0xff782f : restingColor));
+    const restingColor = key.charcoal ? 0x34383d : 0xf4f6fa;
+    mesh.setColorAt(index, color.setHex(down ? 0xffb178 : restingColor));
     transform.position.set(key.x, capCenter - (down ? keyTravel : 0), key.z);
     transform.scale.set(key.width / capWidth, 1, 1);
     transform.updateMatrix();
@@ -168,7 +181,6 @@ function createLegends(keys: Key[]) {
   const context = canvas.getContext("2d");
   if (!context) return;
 
-  context.font = '600 25px "Segoe UI", sans-serif';
   context.textAlign = "center";
   context.textBaseline = "middle";
 
@@ -179,18 +191,20 @@ function createLegends(keys: Key[]) {
   for (const [index, key] of keys.entries()) {
     const column = index % columns;
     const row = Math.floor(index / columns);
-    context.fillStyle = key.finish ? "#f0dfcb" : "#3a2c24";
-    context.fillText(
-      key.legend,
-      (column + 0.5) * tileWidth,
-      (row + 0.52) * tileHeight,
-      tileWidth - 6,
-    );
+    const tileX = (column + 0.5) * tileWidth;
+    const tileY = (row + 0.52) * tileHeight;
+    context.fillStyle = key.charcoal ? "#eceef1" : "#252932";
+    if (key.code === "Space") {
+      context.fillRect(tileX - 23, tileY - 2, 46, 4);
+    } else {
+      context.font = `600 ${key.legend.length === 1 ? 25 : 20}px "Segoe UI", sans-serif`;
+      context.fillText(key.legend, tileX, tileY, tileWidth - 6);
+    }
 
-    const x = key.x - key.width * 0.10;
-    const z = key.z - 0.016;
-    const width = 0.119;
-    const depth = 0.064;
+    const x = key.x - (key.code.startsWith("Key") ? 0.019 : 0);
+    const z = key.z - 0.019;
+    const width = Math.min(key.width * 0.81, 0.202);
+    const depth = 0.098;
     vertices.push(
       x - width / 2, legendHeight, z - depth / 2,
       x - width / 2, legendHeight, z + depth / 2,
@@ -229,32 +243,41 @@ function createLegends(keys: Key[]) {
 
 function createKeyboardCase() {
   const group = new THREE.Group();
-  group.name = "Keyboard";
 
   const caseBody = new THREE.Mesh(
-    new RoundedBoxGeometry(3.55, 0.126, 1.36, 4, 0.046),
+    new RoundedBoxGeometry(3.55, 0.13, 1.5, 4, 0.055),
     new THREE.MeshStandardMaterial({
-      color: 0x25201e,
-      roughness: 0.54,
-      metalness: 0.23,
+      color: 0xe3e4e7,
+      roughness: 0.47,
     }),
   );
-  caseBody.position.y = 0.063;
+  caseBody.position.y = 0.065;
   caseBody.castShadow = true;
   caseBody.receiveShadow = true;
 
   const plate = new THREE.Mesh(
-    new RoundedBoxGeometry(3.51, 0.056, 1.32, 3, 0.019),
+    new RoundedBoxGeometry(3.46, 0.068, 1.412, 3, 0.032),
     new THREE.MeshStandardMaterial({
-      color: 0x322c28,
-      roughness: 0.62,
-      metalness: 0.20,
+      color: 0x959aa3,
+      roughness: 0.56,
     }),
   );
-  plate.position.y = 0.115;
+  plate.position.y = 0.105;
   plate.receiveShadow = true;
 
-  group.add(caseBody, plate);
+  const indicator = new THREE.Mesh(
+    new RoundedBoxGeometry(0.026, 0.016, 0.597, 2, 0.007),
+    new THREE.MeshStandardMaterial({
+      color: 0xb1c4d8,
+      emissive: 0x8faed0,
+      emissiveIntensity: 0.18,
+      roughness: 0.43,
+    }),
+  );
+  indicator.name = "keyboard indicator";
+  indicator.position.set(1.45, 0.138, -0.021);
+
+  group.add(caseBody, plate, indicator);
   return group;
 }
 
@@ -262,11 +285,25 @@ export function createKeyboard() {
   const keys = layoutKeys();
   const keyIndices = new Map(keys.map(({ code }, index) => [code, index]));
   const pressed = new Set<number>();
-  const group = createKeyboardCase();
+  const group = new THREE.Group();
+  group.name = "Keyboard";
+  const keybed = createKeyboardCase();
   const caps = createKeycaps(keys);
   const legends = createLegends(keys);
-  group.add(caps.mesh);
-  if (legends) group.add(legends.mesh);
+  keybed.add(caps.mesh);
+  if (legends) keybed.add(legends.mesh);
+
+  // The back edge rests on two short rubber feet.
+  keybed.rotation.x = 0.085;
+  keybed.position.y = 0.75 * Math.sin(keybed.rotation.x);
+  group.add(keybed);
+  const foot = new RoundedBoxGeometry(0.32, 0.122, 0.17, 2, 0.021);
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x27292c, roughness: 0.9 });
+  for (const side of [-1, 1]) {
+    const support = new THREE.Mesh(foot, rubber);
+    support.position.set(side * 1.38, 0.061, -0.578);
+    group.add(support);
+  }
 
   const press = (code: string, down: boolean) => {
     const index = keyIndices.get(code);
