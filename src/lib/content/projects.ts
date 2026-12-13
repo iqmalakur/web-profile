@@ -94,7 +94,7 @@ export const projects: Project[] = [
       },
     },
     technologies: [
-      "TypeScript", "NestJS", "Next.js", "TailwindCSS", "PostgreSQL",
+      "TypeScript", "NestJS", "Next.js", "Tailwind CSS", "PostgreSQL",
       "MongoDB", "Prisma ORM", "Socket.io", "Google OAuth 2.0", "Docker",
     ],
     links: [
@@ -136,7 +136,7 @@ export const projects: Project[] = [
         id: "Tampilan artikel di AkurBlog",
       },
     },
-    technologies: ["PHP", "Laravel", "MySQL", "Blade", "TailwindCSS", "Docker"],
+    technologies: ["PHP", "Laravel", "MySQL", "Blade", "Tailwind CSS", "Docker"],
     links: [
       {
         label: { en: "Live demo", id: "Live demo" },

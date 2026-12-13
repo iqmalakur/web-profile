@@ -54,8 +54,13 @@ for (const [lang, text] of Object.entries({ en, id })) {
         assert.ok(html.includes(text.home.intro));
         assert.ok(html.includes("Skills &amp; Tools"));
 
+        const items = html.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) ?? [];
         for (const group of skillGroups) {
           assert.ok(html.includes(group.name.replaceAll("&", "&amp;")));
+          for (const skill of group.skills) {
+            const item = items.find((body) => body.includes(`src="/skills/${skill.icon}"`));
+            assert.ok(item?.includes(`>${skill.name}</span>`), skill.name);
+          }
         }
 
         const bodyText = html.replace(/<[^>]*>/g, "");
