@@ -70,6 +70,8 @@ export const en = {
     right: "Rotate right",
     drag: "Drag to rotate",
     swipe: "Swipe to rotate",
+    clickScreen: "Click the screen",
+    tapScreen: "Tap the screen",
     apps: "Monitor apps",
     editor: "Source editor",
     files: "Source files",

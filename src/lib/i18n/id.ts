@@ -75,6 +75,8 @@ export const id: typeof en = {
     right: "Putar ke kanan",
     drag: "Seret untuk memutar",
     swipe: "Geser untuk memutar",
+    clickScreen: "Coba klik layarnya",
+    tapScreen: "Coba ketuk layarnya",
     apps: "Aplikasi di monitor",
     editor: "Editor kode",
     files: "File kode",

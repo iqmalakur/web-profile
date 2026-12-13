@@ -9,6 +9,7 @@
   let lamp: HTMLButtonElement;
   let plant: HTMLButtonElement;
   let focused = $state(false);
+  let explored = $state(false);
   let lit = $state(true);
   let dragging = $state(false);
 
@@ -34,6 +35,7 @@
     if (focused === active) return;
 
     focused = active;
+    if (active) explored = true;
     workspace?.focus(active);
   }
 
@@ -95,6 +97,18 @@
     <div class="screen" bind:this={screen}>
       <Monitor {focused} onFocus={setFocus} />
     </div>
+    {#if !explored}
+      <div class="screen-hint" aria-hidden="true">
+        <span class="mouse">{desk.clickScreen}</span>
+        <span class="touch">{desk.tapScreen}</span>
+        <svg viewBox="0 0 106 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path
+            pathLength="1"
+            d="M4 11C25 1 59 5 57 25C55 43 29 40 34 24C40 6 81 6 98 58M81 51Q91 54 98 58Q98 50 101 41"
+          />
+        </svg>
+      </div>
+    {/if}
     <button
       class="lamp"
       type="button"
@@ -184,6 +198,55 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(.824);
+  }
+
+  .screen-hint {
+    position: absolute;
+    bottom: 88%;
+    left: 0;
+    width: 28%;
+    display: grid;
+    justify-items: center;
+    gap: 0.35em;
+    color: var(--copper);
+    font-size: clamp(0.825rem, 1.85cqw, 1.125rem);
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .screen-hint span {
+    transform: rotate(-6deg);
+  }
+
+  .screen-hint svg {
+    justify-self: end;
+    width: 11.5cqw;
+    stroke-width: 2.6;
+  }
+
+  @container (max-width: 32rem) {
+    .screen-hint {
+      width: 46%;
+    }
+
+    .screen-hint svg {
+      margin-right: 14cqw;
+      width: 15cqw;
+      stroke-width: 3.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .screen-hint path {
+      stroke-dasharray: 1;
+      animation: draw 0.8s ease-out 0.25s backwards;
+    }
+  }
+
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
   }
 
   button {
