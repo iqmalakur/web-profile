@@ -22,18 +22,18 @@ export const id: typeof en = {
     work: "Proyek pilihan",
     about: "Tentang saya",
     paragraphs: [
-      "Saya seorang software engineer yang senang memecahkan masalah dan membuat sesuatu yang berguna " +
+      "Saya seorang software engineer yang senang **memecahkan masalah** dan membuat sesuatu yang berguna " +
         "bagi orang lain. Saya bekerja di sisi frontend dan backend, mulai dari mengembangkan fitur baru " +
         "hingga menyempurnakan sistem yang sudah ada.",
       "Dalam bekerja, saya senang memahami dulu masalah yang perlu diselesaikan sebelum " +
         "memikirkan solusinya. Kalau ada yang belum jelas atau saya punya ide lain, biasanya " +
-        "saya diskusikan dengan tim. Dari diskusi seperti ini, saya banyak belajar, termasuk " +
+        "saya **diskusikan dengan tim**. Dari diskusi seperti ini, saya banyak belajar, termasuk " +
         "tentang hal-hal yang mungkin tidak terpikirkan oleh saya sendiri.",
-      "Di luar pekerjaan, banyak proyek saya berawal dari rasa penasaran. Saat memakai sebuah " +
+      "Di luar pekerjaan, banyak proyek saya berawal dari **rasa penasaran**. Saat memakai sebuah " +
         "aplikasi, kadang saya berpikir, “Bagaimana kalau saya coba membuatnya sendiri?” " +
         "Kadang saya hanya ingin mengubah sedikit cara kerja salah satu fiturnya. " +
         "Ada kepuasan tersendiri saat apa yang saya buat ternyata berguna bagi orang lain.",
-      "Di waktu luang, saya senang berlatih panahan. Selain melatih fokus dan konsistensi, " +
+      "Di waktu luang, saya senang berlatih **panahan**. Selain melatih fokus dan konsistensi, " +
         "panahan mengajarkan saya untuk bersabar dan menghargai setiap kemajuan kecil. " +
         "Itu yang paling saya sukai dari olahraga ini.",
     ],

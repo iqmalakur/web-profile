@@ -20,16 +20,16 @@ export const en = {
     work: "Selected work",
     about: "About me",
     paragraphs: [
-      "I’m a software engineer who enjoys solving problems and building things that people find useful. " +
+      "I’m a software engineer who enjoys **solving problems** and building things that people find useful. " +
         "I work across the stack, from developing new features to improving existing systems.",
       "At work, I like to understand the problem before jumping into a solution. " +
-        "I often discuss ideas with my team, especially when something isn’t clear or I think " +
+        "I often **discuss ideas with my team**, especially when something isn’t clear or I think " +
         "there’s a better way to approach it. I’ve learned a lot from those conversations, " +
         "often about things I wouldn’t have considered on my own.",
-      "Outside of work, a lot of what I build starts with curiosity. Sometimes I wonder if I could " +
+      "Outside of work, a lot of what I build starts with **curiosity**. Sometimes I wonder if I could " +
         "build something myself. Sometimes I just wish something worked a little differently. Seeing " +
         "others find value in what I’ve built makes it even more rewarding.",
-      "Away from the keyboard, I enjoy archery. It challenges me to stay focused and consistent, " +
+      "Away from the keyboard, I enjoy **archery**. It challenges me to stay focused and consistent, " +
         "but what I appreciate most is how it teaches me to be patient with my own progress.",
     ],
   },

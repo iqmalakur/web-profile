@@ -18,11 +18,21 @@
 
 <Hero />
 
+{#snippet aboutText(paragraph: string)}
+  {#each paragraph.split("**") as part, index}
+    {#if index % 2 === 1}<strong>{part}</strong>{:else}{part}{/if}
+  {/each}
+{/snippet}
+
 <section class="shell section about-section" id="about" aria-labelledby="about-heading">
-  <h2 id="about-heading">{home.about}</h2>
   <div>
-    {#each home.paragraphs as paragraph}
-      <p>{paragraph}</p>
+    <h2 id="about-heading">{home.about}<span aria-hidden="true">.</span></h2>
+    <p class="about-intro">{@render aboutText(home.paragraphs[0])}</p>
+  </div>
+
+  <div class="about-body">
+    {#each home.paragraphs.slice(1) as paragraph}
+      <p>{@render aboutText(paragraph)}</p>
     {/each}
   </div>
 </section>
@@ -51,29 +61,57 @@
 
   .about-section {
     display: grid;
-    grid-template-columns: 1fr 1.23fr;
-    gap: 2rem;
-    padding-top: clamp(3.25rem, 6vw, 5.3rem);
+    grid-template-columns: 5fr 7fr;
+    gap: clamp(3rem, 7vw, 6.5rem);
+    padding-block: clamp(3.25rem, 7vw, 6rem);
   }
 
-  .about-section h2, .about-section p:first-child {
-    margin-top: 0;
+  .about-section h2 {
+    margin: 0 0 clamp(1.25rem, 2.2vw, 2rem);
+  }
+
+  .about-section h2 span {
+    color: var(--copper);
   }
 
   .about-section p {
-    max-width: 48ch;
-    font-size: clamp(1.05rem, 2vw, 1.3rem);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .about-section strong {
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 0 -0.36em color-mix(in srgb, var(--copper) 25%, transparent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .about-intro {
+    font-size: clamp(1.35rem, 2.25vw, 1.85rem);
+    font-weight: 500;
+    line-height: 1.38;
+    letter-spacing: -0.025em;
+  }
+
+  .about-body {
     color: var(--muted);
+    font-size: clamp(1.05rem, 1.5vw, 1.18rem);
+    line-height: 1.65;
   }
 
-  .about-section p:last-child {
-    margin-bottom: 0;
+  .about-body p + p {
+    margin-top: 1.15em;
   }
 
-  @media (max-width: 42rem) {
+  @media (max-width: 54rem) {
     .about-section {
       grid-template-columns: 1fr;
-      gap: 0.25rem;
+      gap: 1.5rem;
+    }
+
+    .about-section > div {
+      max-width: 40rem;
     }
   }
 </style>

@@ -51,8 +51,17 @@ for (const [lang, text] of Object.entries({ en, id })) {
           assert.ok(html.includes(group.name.replaceAll("&", "&amp;")));
         }
 
+        const bodyText = html.replace(/<[^>]*>/g, "");
+
         for (const paragraph of text.home.paragraphs) {
-          assert.ok(html.includes(paragraph));
+          const parts = paragraph.split("**");
+
+          assert.equal(parts.length % 2, 1, "Highlight markers must be paired");
+          assert.ok(bodyText.includes(parts.join("")));
+
+          for (let index = 1; index < parts.length; index += 2) {
+            assert.ok(html.includes(`>${parts[index]}</strong>`));
+          }
         }
       }
     });
