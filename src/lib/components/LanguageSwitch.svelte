@@ -5,8 +5,6 @@
   import { locale, messages } from "$lib/i18n";
   import { languages, localizedPath, type Locale } from "$lib/i18n/paths";
 
-  let { onOpen }: { onOpen: () => void } = $props();
-
   const options = Object.keys(languages) as Locale[];
   const current = $derived(locale());
   let mounted = $state(false);
@@ -54,10 +52,7 @@
   onkeydown={handleEscape}
 />
 
-<details
-  bind:this={dropdown}
-  ontoggle={() => { if (dropdown.open) onOpen(); }}
->
+<details bind:this={dropdown}>
   <summary
     bind:this={trigger}
     aria-label={`${messages().nav.languages}, ${languages[current]}`}
@@ -171,9 +166,11 @@
     background: #f3e8d810;
   }
 
-  @media (max-width: 24rem) {
-    .globe {
-      display: none;
+  @media (max-width: 54rem) {
+    nav {
+      left: auto;
+      right: -0.75rem;
+      transform: none;
     }
   }
 </style>

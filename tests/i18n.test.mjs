@@ -22,8 +22,14 @@ for (const [lang, text] of Object.entries({ en, id })) {
       const html = await readFile(new URL(`../build${file}.html`, import.meta.url), "utf8");
 
       assert.ok(html.includes(`<html lang="${lang}">`));
-      assert.ok(html.includes(`href="${prefix}/projects"`));
-      assert.ok(html.includes(`href="${prefix || "/"}#about"`));
+      const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+      assert.ok(header);
+      const homeLink = new RegExp(`<a href="${prefix || "/"}"[^>]*>${text.nav.homeLink}</a>`, "g");
+      assert.equal(header.match(homeLink)?.length, 2, "Desktop and mobile home links");
+      for (const link of ["#about", "#work", "#skills", "#contact"]) {
+        const target = link === "#contact" ? link : (prefix || "/") + link;
+        assert.equal(header.split(`href="${target}"`).length - 1, 2, `Desktop and mobile links to ${target}`);
+      }
       assert.ok(html.includes(`hreflang="en" href="${path || "/"}"`));
       assert.ok(html.includes(`hreflang="id" href="/id${path}"`));
       assert.ok(html.includes(text.nav.invitation));
@@ -44,6 +50,7 @@ for (const [lang, text] of Object.entries({ en, id })) {
           assert.ok(html.includes(`href="${prefix}/projects/${id}"`));
         }
       } else {
+        assert.ok(html.includes(`href="${prefix}/projects"`));
         assert.ok(html.includes(text.home.intro));
         assert.ok(html.includes("Skills &amp; Tools"));
 

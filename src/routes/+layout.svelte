@@ -1,91 +1,112 @@
 <script lang="ts">
-  import { afterNavigate } from "$app/navigation";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import type { Snippet } from "svelte";
   import BrandMark from "$lib/brand/BrandMark.svelte";
   import LanguageSwitch from "$lib/components/LanguageSwitch.svelte";
+  import MobileMenu from "$lib/components/MobileMenu.svelte";
   import { href, locale, messages } from "$lib/i18n";
   import "../style.css";
 
   let { children }: { children: Snippet } = $props();
   const nav = $derived(messages().nav);
+  const home = $derived(href("/"));
+  const links = $derived([
+    { href: home, label: nav.homeLink },
+    { href: `${home}#about`, label: nav.about },
+    { href: `${home}#work`, label: nav.projects },
+    { href: `${home}#skills`, label: "Skills & Tools" },
+  ]);
+  const email = "iakbarkurnia@gmail.com";
+  let header: HTMLElement;
+  let current = $state("");
 
   $effect(() => {
     document.documentElement.lang = locale();
   });
 
-  let menuOpen = $state(false);
-  let menuToggle: HTMLButtonElement;
-
-  function closeMenu() {
-    menuOpen = false;
-  }
-
-  function handleEscape(event: KeyboardEvent) {
-    if (event.key === "Escape" && menuOpen) {
-      closeMenu();
-      menuToggle.focus();
+  $effect(() => {
+    const url = page.url;
+    if (url.pathname !== home) {
+      current = url.hash === "#contact" ? "#contact" : "";
+      return;
     }
-  }
 
-  afterNavigate(closeMenu);
+    const sections = document.querySelectorAll<HTMLElement>("main > section[id]");
+    let timer: number;
+
+    function visibleHash() {
+      const top = header.offsetHeight;
+      const marker = top + (window.innerHeight - top) * 0.3;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      let hash = "";
+
+      for (const section of sections) {
+        const start = section.getBoundingClientRect().top;
+        // On tall screens, Skills and Contact can share the same scroll position.
+        if (atEnd && url.hash === "#skills" && section.id === "skills" && start >= top - 1) {
+          return "#skills";
+        }
+        if (start <= marker) hash = `#${section.id}`;
+      }
+      return atEnd ? "#contact" : hash;
+    }
+
+    function update(event?: Event) {
+      const hash = visibleHash();
+      current = hash === "#contact" ? hash : home + hash;
+      window.clearTimeout(timer);
+      if (!event || url.hash === hash) return;
+
+      // Let smooth scrolling finish before replacing the current history entry.
+      timer = window.setTimeout(() => {
+        const target = new URL(url);
+        target.hash = hash;
+        void goto(target, { replaceState: true, noScroll: true, keepFocus: true, state: page.state });
+      }, 120);
+    }
+
+    update();
+    window.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  });
 </script>
 
-<svelte:window onkeydown={handleEscape} />
-
-{#snippet mainLinks()}
-  <a href={`${href("/")}#about`} onclick={closeMenu}>{nav.about}</a>
-  <a
-    href={href("/projects")}
-    aria-current={page.url.pathname === href("/projects") ? "page" : undefined}
-    onclick={closeMenu}
-  >
-    {nav.projects}
-  </a>
+{#snippet socialLinks()}
+  <a href="https://github.com/iqmalakur">GitHub <span aria-hidden="true">↗</span></a>
+  <a href="https://www.linkedin.com/in/iqmalakur/">LinkedIn <span aria-hidden="true">↗</span></a>
+  <a href="https://instagram.com/iqmal.akur">Instagram <span aria-hidden="true">↗</span></a>
 {/snippet}
 
 <a class="skip-link" href="#main-content">{nav.skip}</a>
 
-<header class="site-header">
+<header class="site-header" bind:this={header}>
   <div class="header-inner">
-    <a class="site-brand" href={href("/")} aria-label={nav.home}>
+    <a class="site-brand" href={home} aria-label={nav.home}>
       <BrandMark />
     </a>
 
     <div class="header-actions">
       <nav class="desktop-nav" aria-label={nav.main}>
-        {@render mainLinks()}
+        {#each links as link (link.href)}
+          <a href={link.href} aria-current={current === link.href ? "location" : undefined}>
+            {link.label}
+          </a>
+        {/each}
       </nav>
 
-      <LanguageSwitch onOpen={closeMenu} />
+      <LanguageSwitch />
 
-      <a class="nav-contact" href="mailto:iakbarkurnia@gmail.com">
-        {nav.contact} <span aria-hidden="true">↗</span>
+      <a class="nav-contact" href="#contact" aria-current={current === "#contact" ? "location" : undefined}>
+        {nav.contact} <span aria-hidden="true">↓</span>
       </a>
 
-      <button
-        bind:this={menuToggle}
-        class="menu-toggle"
-        type="button"
-        aria-label={menuOpen ? nav.close : nav.open}
-        aria-controls="mobile-nav"
-        aria-expanded={menuOpen}
-        onclick={() => (menuOpen = !menuOpen)}
-      >
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-          <path
-            d={menuOpen ? "M4 4l16 16M20 4L4 20" : "M2 6h20M2 12h20M2 18h20"}
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-      </button>
-
-      <nav id="mobile-nav" class="mobile-nav" aria-label={nav.main} hidden={!menuOpen}>
-        {@render mainLinks()}
-      </nav>
+      <MobileMenu {links} {current} {socialLinks} />
     </div>
   </div>
 </header>
@@ -100,14 +121,12 @@
       <div>
         <p class="eyebrow">{nav.contact}</p>
         <h2>{nav.invitation}</h2>
-        <a class="email" href="mailto:iakbarkurnia@gmail.com">
-          iakbarkurnia@gmail.com <span aria-hidden="true">↗</span>
+        <a class="email" href="mailto:{email}">
+          {email} <span aria-hidden="true">↗</span>
         </a>
       </div>
       <nav aria-label={nav.social}>
-        <a href="https://github.com/iqmalakur">GitHub <span aria-hidden="true">↗</span></a>
-        <a href="https://www.linkedin.com/in/iqmalakur/">LinkedIn <span aria-hidden="true">↗</span></a>
-        <a href="https://instagram.com/iqmal.akur">Instagram <span aria-hidden="true">↗</span></a>
+        {@render socialLinks()}
       </nav>
     </div>
     <p class="copyright">© {new Date().getFullYear()} Iqmal Akbar Kurnia</p>
@@ -116,7 +135,8 @@
 
 <style>
   .site-header {
-    position: relative;
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 2;
     background: #161412;
     color: #f3e8d8;
@@ -132,7 +152,7 @@
   .header-inner {
     position: relative;
     width: min(92.5%, 100rem);
-    min-height: clamp(4.4rem, 5.2vw, 5.65rem);
+    min-height: var(--header-height);
     margin-inline: auto;
     border-bottom: 1px solid #f3e8d835;
   }
@@ -170,7 +190,8 @@
   }
 
   nav a:hover,
-  nav a[aria-current="page"],
+  .desktop-nav a[aria-current],
+  .nav-contact[aria-current],
   .nav-contact:hover,
   .email:hover {
     color: var(--copper);
@@ -185,11 +206,6 @@
     border: 1px solid currentColor;
     border-radius: 100px;
     white-space: nowrap;
-  }
-
-  .menu-toggle,
-  .mobile-nav {
-    display: none;
   }
 
   .site-footer nav a span {
@@ -242,7 +258,6 @@
   @media (max-width: 54rem) {
     .header-inner {
       width: 87.2%;
-      min-height: 4.25rem;
       gap: 0.25rem;
     }
 
@@ -251,58 +266,12 @@
     }
 
     .header-actions {
-      gap: clamp(0.45rem, 3.2vw, 1rem);
-      font-size: clamp(0.78rem, 3.5vw, 1.1rem);
-    }
-
-    .desktop-nav {
-      display: none;
-    }
-
-    .menu-toggle {
-      display: grid;
-      place-items: center;
-      width: 2.75rem;
-      height: 2.75rem;
-      margin-inline-end: -0.55rem;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      cursor: pointer;
-    }
-
-    .mobile-nav:not([hidden]) {
-      position: absolute;
-      top: calc(100% + 0.5rem);
-      right: 0;
-      display: grid;
-      min-width: 10rem;
-      padding: 0.3rem 0.8rem;
-      border: 1px solid var(--dark-line);
-      border-radius: 0.45rem;
-      background: #211c18;
+      gap: clamp(1rem, 5vw, 1.75rem);
       font-size: 1rem;
     }
 
-    .mobile-nav a {
-      display: flex;
-      align-items: center;
-      min-height: 2.75rem;
-    }
-  }
-
-  @media (max-width: 24rem) {
-    .nav-contact {
-      padding-inline: 0.65em;
-    }
-
-    .nav-contact span {
+    .desktop-nav, .nav-contact {
       display: none;
-    }
-
-    .header-actions {
-      gap: 0.3rem;
     }
   }
 </style>

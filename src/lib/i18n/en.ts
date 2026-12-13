@@ -7,6 +7,7 @@ export const en = {
     languages: "Language",
     skip: "Skip to content",
     home: "AKUR home",
+    homeLink: "Home",
     main: "Main navigation",
     open: "Open navigation",
     close: "Close navigation",

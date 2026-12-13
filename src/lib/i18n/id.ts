@@ -9,6 +9,7 @@ export const id: typeof en = {
     languages: "Bahasa",
     skip: "Langsung ke konten",
     home: "Beranda AKUR",
+    homeLink: "Beranda",
     main: "Navigasi utama",
     open: "Buka menu",
     close: "Tutup menu",
