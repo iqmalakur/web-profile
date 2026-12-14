@@ -1,6 +1,47 @@
+import { profile } from "../content/profile.ts";
 import type { en } from "./en";
 
 export const id: typeof en = {
+  chat: {
+    title: "Asisten AI portofolio",
+    intro: `Mau kenal ${profile.nickname} lebih dekat? Tanya soal pekerjaannya, proyeknya, atau teknologi yang ia pakai.`,
+    examples: ["AKUR itu apa?", `Apa saja proyek ${profile.nickname}?`, `Apa tech stack ${profile.nickname}?`],
+    prompt: "Tanya sesuatu atau ketik /",
+    send: "Kirim",
+    stop: "Hentikan",
+    minimize: "Minimalkan chat",
+    interrupted: "Jawaban dihentikan.",
+    clear: "Hapus percakapan",
+    thinking: "Sebentar…",
+    unavailable: "AI sedang tidak tersedia. Ketik /help untuk melihat perintah lokal.",
+    limited: "Batas permintaan tercapai. Coba lagi nanti atau ketik /help.",
+    checking: "Memeriksa ketersediaan AI…",
+    restricted: "Chat AI belum tersedia di wilayahmu dengan paket gratis Google. Kamu tetap bisa menggunakan perintah lokal.",
+    unknownRegion: "Ketersediaan AI belum bisa diperiksa. Kamu tetap bisa menggunakan perintah lokal.",
+    localPrompt: "Ketik / untuk melihat perintah",
+    localTitle: "Perintah lokal",
+    localHint: "Ketik /help untuk melihat semua perintah.",
+    notice: "Pesanmu dikirim ke Google untuk menghasilkan jawaban. Jangan bagikan informasi pribadi atau sensitif. Kalau usiamu belum 18 tahun, mohon jangan gunakan chat AI ini.",
+    learnMore: "Selengkapnya",
+    privacy: {
+      title: "Kebijakan Privasi",
+      close: "Tutup kebijakan privasi",
+      terms: "Ketentuan Gemini API",
+      google: "Kebijakan Privasi Google",
+      sections: [
+        { title: "Menggunakan Ask AKUR", body: "Chat AI hanya untuk pengunjung berusia 18 tahun ke atas. Siapa pun bisa menggunakan perintah yang diawali dengan garis miring. Browser memproses perintah ini secara lokal tanpa mengirimkannya ke Google." },
+        { title: "Data yang diterima Google", body: "Untuk setiap jawaban AI, server mengirim pertanyaanmu, hingga lima pasang pertanyaan dan jawaban AI sebelumnya, informasi publik portofolio, serta ID publik halaman, bagian, atau proyek yang sedang kamu lihat. Dengan begitu, AI bisa memahami pertanyaan seperti “Proyek ini dibuat pakai apa?”" },
+        { title: "Data yang perlu kamu jaga", body: "Hindari mengirim informasi pribadi, sensitif, atau rahasia. Chat ini menyamarkan data yang dikenali seperti email dan nomor telepon. Nama atau informasi lain dalam kalimat bisa saja luput." },
+        { title: "Penggunaan pesan", body: "Google menggunakan pesan dan jawaban untuk menyediakan dan meningkatkan layanannya. Peninjau manusia juga bisa membacanya. Situs ini menyimpan riwayat di memori halaman. Memuat ulang halaman atau mengetik /clear hanya menghapus salinan lokal." },
+        { title: "Lokasi dan batas permintaan", body: "Vercel memperkirakan negaramu dari alamat IP untuk memeriksa ketersediaan AI. Server juga menggunakan alamat IP untuk sementara waktu agar bisa membatasi frekuensi permintaan." },
+      ],
+    },
+    unknown: "Perintah tidak dikenali. Ketik /help untuk melihat daftar perintah.",
+    commands: {
+      help: "Daftar perintah", about: `Tentang ${profile.nickname}`, projects: "Daftar proyek",
+      skills: "Skills & Tools", contact: "Informasi kontak", goto: "Buka bagian halaman", clear: "Hapus percakapan",
+    },
+  },
   nav: {
     about: "Tentang saya",
     projects: "Proyek",

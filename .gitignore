@@ -15,6 +15,9 @@ dist
 dist-ssr
 src/lib/scenes/desk/cube/kociemba.bin
 *.local
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
