@@ -22,8 +22,9 @@ pnpm preview
 
 The terminal works without a key. Press `/` to open it and focus the input
 without changing your draft. Type `/` in the input for command suggestions.
-`/about`, `/projects`, `/skills`, and `/contact` show information in the terminal.
-`/goto projects` moves to the work section. `/clear` clears the conversation.
+`/about`, `/experience`, `/projects`, `/skills`, and `/contact` show information in the terminal.
+`/goto experience` jumps to the timeline. `/goto projects` moves to the work section.
+`/clear` clears the conversation.
 Minimizing keeps the conversation in memory. Reloading discards it.
 
 Edit public details in `src/lib/content/profile.ts`. Add a field under
@@ -72,7 +73,7 @@ the lamp, interacting with the plant, scrambling the cube, solving it
 automatically and solving it by hand. Suggested destinations are
 resolved to local links and opened only when the visitor clicks them.
 The browser and server mask recognized details before forwarding messages.
-Only public profile tokens are restored for display. Filtering can miss
+Only public profile and organization tokens are restored for display. Filtering can miss
 personal information in free text. Avoid sending private or confidential data.
 
 Review the [Gemini API terms](https://ai.google.dev/gemini-api/terms)
@@ -96,6 +97,14 @@ Run `pnpm test:i18n` after building to check the generated HTML in both language
 
 ## Update content
 
+- Edit `src/lib/content/experience.ts` to update the timeline and AKUR Bot together.
+  Entries appear in array order. Use a unique role ID, `YYYY-MM` dates and no
+  `end` for ongoing work. Write summaries and any highlights in both languages.
+  Omit `tools` or `website` when unavailable.
+- Reuse the same organization and stable key for multiple roles. Assign new
+  organizations a unique `company_N` or `institution_N` key with a numeric suffix.
+  List common name variants in `aliases` for masking. The AI receives organization
+  tokens, dates and public descriptions. Keep client names and private details out.
 - Edit `src/lib/content/projects.ts` to add or update a project.
 - Keep the project ID stable after release. It forms the URL `/projects/<id>`.
 - Add a name, summary, cover image, and meaningful alternative text.

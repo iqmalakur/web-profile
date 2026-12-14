@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import type { Snippet } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import BrandMark from "$lib/brand/BrandMark.svelte";
   import LanguageSwitch from "$lib/components/LanguageSwitch.svelte";
   import MobileMenu from "$lib/components/MobileMenu.svelte";
@@ -19,6 +19,7 @@
   const links = $derived([
     { href: home, label: nav.homeLink },
     { href: `${home}#about`, label: nav.about },
+    { href: `${home}#experience`, label: nav.experience },
     { href: `${home}#work`, label: nav.projects },
     { href: `${home}#skills`, label: "Skills & Tools" },
   ]);
@@ -26,6 +27,18 @@
   let header: HTMLElement;
   let current = $state("");
   const activeHash = $derived(current.startsWith(home) ? current.slice(home.length) : current || page.url.hash);
+
+  // Let initial fragment jumps and SvelteKit's scroll restoration finish before animating links.
+  onMount(() => {
+    const root = document.documentElement;
+    const enable = () => root.classList.add("smooth-scroll");
+    if (document.readyState === "complete") enable();
+    else window.addEventListener("load", enable, { once: true });
+    return () => {
+      window.removeEventListener("load", enable);
+      root.classList.remove("smooth-scroll");
+    };
+  });
 
   $effect(() => {
     document.documentElement.lang = locale();
@@ -171,8 +184,12 @@
   .desktop-nav {
     display: flex;
     align-items: center;
-    gap: clamp(1.5rem, 3.25vw, 3.6rem);
+    gap: clamp(0.75rem, 4.5vw - 1.7rem, 3.6rem);
     font-size: clamp(0.98rem, 1.15vw, 1.22rem);
+  }
+
+  .desktop-nav a {
+    white-space: nowrap;
   }
 
   .site-brand {

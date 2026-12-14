@@ -131,12 +131,13 @@ export const id: typeof en = {
     },
     unknown: "Perintah tidak dikenali. Ketik /help untuk melihat daftar perintah.",
     commands: {
-      help: "Daftar perintah", about: `Tentang ${profile.nickname}`, projects: "Daftar proyek",
+      help: "Daftar perintah", about: `Tentang ${profile.nickname}`, experience: "Lihat pengalaman", projects: "Daftar proyek",
       skills: "Skills & Tools", contact: "Informasi kontak", goto: "Buka bagian halaman", clear: "Hapus percakapan",
     },
   },
   nav: {
     about: "Tentang saya",
+    experience: "Pengalaman",
     projects: "Proyek",
     contact: "Hubungi saya",
     invitation: "Ada yang ingin kamu diskusikan?",
@@ -156,6 +157,7 @@ export const id: typeof en = {
     viewWork: "Lihat proyek pilihan",
     work: "Proyek pilihan",
     about: "Tentang saya",
+    present: "Sekarang",
     paragraphs: [
       "Saya seorang software engineer yang senang **memecahkan masalah** dan membuat sesuatu yang berguna " +
         "bagi orang lain. Saya bekerja di sisi frontend dan backend, mulai dari mengembangkan fitur baru " +

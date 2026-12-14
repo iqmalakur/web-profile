@@ -1,3 +1,4 @@
+import { experiences, formatPeriod } from "../content/experience.ts";
 import { projects } from "../content/projects.ts";
 import { skillGroups } from "../content/skills.ts";
 import { en } from "../i18n/en.ts";
@@ -12,6 +13,7 @@ const messages = { en, id };
 const sections = {
   home: "",
   about: "#about",
+  experience: "#experience",
   projects: "#work",
   skills: "#skills",
   contact: "#contact",
@@ -24,6 +26,7 @@ function sectionLinks(lang: Locale): Record<Section, Link> {
   return {
     home: { label: nav.homeLink, href: root },
     about: { label: chat.commands.about, href: root + sections.about },
+    experience: { label: nav.experience, href: root + sections.experience },
     projects: { label: home.work, href: root + sections.projects },
     skills: { label: chat.commands.skills, href: root + sections.skills },
     contact: { label: nav.contact, href: root + sections.contact },
@@ -107,6 +110,13 @@ function commandReply(command: string, lang: Locale): Reply {
           ? `${profile.name} adalah software engineer. Ia bekerja di sisi frontend dan backend, dari mengembangkan fitur hingga menyempurnakan sistem yang sudah ada.`
           : `${profile.name} is a software engineer who works across the stack, from developing new features to improving existing systems.`,
         links: [links.about],
+      };
+    case "/experience":
+      return {
+        text: experiences
+          .map((entry) => `- **${entry.role}** · ${entry.organization.name} (${formatPeriod(entry, lang)})`)
+          .join("\n"),
+        links: [links.experience],
       };
     case "/projects":
       return {

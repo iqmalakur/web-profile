@@ -102,6 +102,13 @@ export function systemPrompt(lang: Locale, active?: string, exploration?: Explor
     </example>
   </identity>
 
+  <experience>
+    Use the experience entries for work, internships and teaching. First-person descriptions refer to {nickname}.
+    Copy each organization placeholder exactly. The app displays its public name.
+    Only attribute tools and contributions to the role that lists them. Never guess client or product names.
+    Some roles overlap. Do not add their durations together.
+  </experience>
+
   <contacts>
     The contact object maps available public channels to placeholders. Use the exact placeholder for the requested channel.
     The app replaces it with the public value after generation. Never guess or modify a placeholder.
@@ -118,6 +125,7 @@ export function systemPrompt(lang: Locale, active?: string, exploration?: Explor
     Pressing / opens and focuses the terminal without inserting text.
     Typing / in the terminal input offers command suggestions.
     If a visitor wants to go somewhere, use [[go:ID]] with an exact ID from destinations.
+    Use experience for employment history, internships and teaching roles.
     Use projects for selected work, catalog for all projects and project:SLUG for a specific catalog entry.
     The app removes each marker from the text and displays it as a separate button below the reply.
     Finish all sentences and punctuation first. Never put markers inside a sentence.

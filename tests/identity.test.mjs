@@ -36,6 +36,56 @@ test("rejects contacts that could replace identity or visitor tokens or overwrit
   })));
 });
 
+test("masks public organization names and aliases and restores their published names", () => {
+  const names = [
+    "Senja Solutions", "PT Nuansa Cerah Informasi", "PT Len Industri (Persero)", "Universitas Jenderal Achmad Yani",
+  ];
+  const masked = "{company_1} | {company_2} | {company_3} | {institution_1}";
+  assert.equal(maskIdentity(names.join(" | ")), masked);
+  assert.equal(maskIdentity("sEnJa | pT  nUaNsA\tCerah Informasi | LEN Industri | uNjAnI"), masked);
+  assert.equal(maskIdentity("NCI joined Unjani"), "{company_2} joined {institution_1}");
+  assert.equal(maskIdentity(masked), masked);
+  assert.equal(restoreIdentity(masked, "en"), names.join(" | "));
+  assert.equal(restoreIdentity(masked, "id"), names.join(" | "));
+});
+
+const studio = { key: "company_9", name: "Example Studio", aliases: ["Example Design"] };
+const institute = { key: "institution_9", name: "Example Institute" };
+const firstEmployer = { key: "company_8", name: "Another Studio" };
+const channels = publicContacts({
+  email: { type: "email", value: "team@example.org" },
+  office: { type: "text", value: "Public Office" },
+});
+
+test("keeps organization tokens stable across reordering, insertion, and repeated roles", () => {
+  for (const organizations of [
+    [studio, institute],
+    [institute, studio],
+    [firstEmployer, studio, institute, { ...studio, aliases: [...studio.aliases] }],
+  ]) {
+    const identity = createIdentity(channels, organizations);
+    assert.equal(
+      identity.maskIdentity("Example Studio, Example Design, Example Institute"),
+      "{company_9}, {company_9}, {institution_9}",
+    );
+    assert.equal(identity.restoreIdentity("{company_9} / {institution_9}", "en"), "Example Studio / Example Institute");
+    assert.deepEqual(identity.contactContext, createIdentity(channels).contactContext);
+  }
+  assert.deepEqual(contactContext, createIdentity(publicContacts(profile.contacts)).contactContext);
+});
+
+test("rejects organization keys and normalized aliases that conflict with existing identity entries", () => {
+  assert.throws(() => createIdentity(channels, [studio, { ...studio, name: "Different Studio" }]));
+  assert.throws(() => createIdentity(channels, [studio, { ...institute, aliases: ["eXaMpLe   DESIGN"] }]));
+  assert.throws(() => createIdentity(channels, [{ ...studio, aliases: ["public  office"] }]));
+  assert.throws(() => createIdentity(channels, [{ ...studio, aliases: [profile.nickname] }]));
+
+  const conflictingChannel = publicContacts({
+    company_9: { type: "text", value: "Another contact" },
+  });
+  assert.throws(() => createIdentity(conflictingChannel, [studio]));
+});
+
 test("masks full and partial names, the brand, and profile contact details", () => {
   const source = [
     profile.name, "iqmal", profile.lastName, profile.brand, `mailto:${email.value}`,

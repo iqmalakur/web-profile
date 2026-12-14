@@ -3,13 +3,14 @@ import test from "node:test";
 import { activeDestination, completions, destinationIds, destinationLink, localReply } from "../src/lib/chat/commands.ts";
 import { en } from "../src/lib/i18n/en.ts";
 import { id } from "../src/lib/i18n/id.ts";
+import { experiences, formatPeriod } from "../src/lib/content/experience.ts";
 import { profile, socialLinks } from "../src/lib/content/profile.ts";
 import { projects } from "../src/lib/content/projects.ts";
 
 test("lists commands with localized descriptions and completes section names", () => {
   const commands = completions("/", "en");
   assert.deepEqual(commands.map(({ command }) => command), [
-    "/help", "/about", "/projects", "/skills", "/contact", "/goto", "/clear",
+    "/help", "/about", "/experience", "/projects", "/skills", "/contact", "/goto", "/clear",
   ]);
   assert.deepEqual(completions("/go", "id"), [
     { command: "/goto", description: id.chat.commands.goto },
@@ -29,7 +30,7 @@ test("handles slash commands locally and rejects invalid destinations", () => {
   assert.equal(localReply("/goto about", "id").navigate, "/id#about");
   assert.equal(localReply("/goto skills", "id").navigate, "/id#skills");
   assert.equal(localReply("/goto contact", "id").navigate, "/id#contact");
-  assert.equal(localReply("/goto", "id").links.length, 5);
+  assert.equal(localReply("/goto", "id").links.length, 6);
   assert.equal(localReply("/goto https://example.com", "en").text, en.chat.unknown);
   assert.equal(localReply("/goto home now", "en").text, en.chat.unknown);
   assert.equal(localReply("/unknown", "id").text, id.chat.unknown);
@@ -57,9 +58,36 @@ test("provides portfolio details through the local commands", () => {
   assert.equal(contact.links.some(({ href }) => href.startsWith("tel:")), !!profile.contacts.phone.value.trim());
 });
 
+test("lists experience locally and navigates only on the explicit goto command", () => {
+  for (const [lang, copy, href] of [["en", en, "/#experience"], ["id", id, "/id#experience"]]) {
+    const destination = { label: copy.nav.experience, href };
+    assert.deepEqual(completions("/exp", lang), [
+      { command: "/experience", description: copy.chat.commands.experience },
+    ]);
+    assert.deepEqual(completions("/GOTO EX", lang), [
+      { command: "/goto experience", description: destination.label },
+    ]);
+    assert.ok(localReply("/help", lang).text.includes(`/experience — ${copy.chat.commands.experience}`));
+    assert.deepEqual(localReply("/goto", lang).links[2], destination);
+    assert.deepEqual(destinationLink("experience", lang), destination);
+    assert.equal(localReply(" /GOTO   EXPERIENCE ", lang).navigate, href);
+
+    const summary = localReply("/experience", lang);
+    assert.equal(summary.navigate, undefined);
+    assert.deepEqual(summary.links, [destination]);
+    const lines = summary.text.split("\n");
+    assert.equal(lines.length, experiences.length);
+    experiences.forEach((entry, index) => {
+      assert.ok(lines[index].includes(entry.role));
+      assert.ok(lines[index].includes(entry.organization.name));
+      assert.ok(lines[index].includes(formatPeriod(entry, lang)));
+    });
+  }
+});
+
 test("converts allowlisted destination IDs to localized links and back", () => {
   assert.deepEqual(destinationIds, [
-    "home", "about", "projects", "skills", "contact", "catalog",
+    "home", "about", "experience", "projects", "skills", "contact", "catalog",
     ...projects.map(({ id }) => `project:${id}`),
   ]);
   assert.deepEqual(destinationLink("project:panara", "id"), { label: "Panara", href: "/id/projects/panara" });

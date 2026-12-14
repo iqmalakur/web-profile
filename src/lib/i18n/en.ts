@@ -127,12 +127,13 @@ export const en = {
     },
     unknown: "Unknown command. Type /help to see the available commands.",
     commands: {
-      help: "List commands", about: `About ${profile.nickname}`, projects: "Browse projects",
+      help: "List commands", about: `About ${profile.nickname}`, experience: "View experience", projects: "Browse projects",
       skills: "Skills & tools", contact: "Contact details", goto: "Go to a section", clear: "Clear chat",
     },
   },
   nav: {
     about: "About",
+    experience: "Experience",
     projects: "Projects",
     contact: "Get in touch",
     invitation: "Have something in mind?",
@@ -152,6 +153,7 @@ export const en = {
     viewWork: "View selected work",
     work: "Selected work",
     about: "About me",
+    present: "Present",
     paragraphs: [
       "I’m a software engineer who enjoys **solving problems** and building things that people find useful. " +
         "I work across the stack, from developing new features to improving existing systems.",

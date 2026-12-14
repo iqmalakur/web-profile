@@ -15,7 +15,7 @@
   const botName = "AKUR Bot";
   const bot = getBot();
   const { blink, monitor } = bot;
-  const shortcuts = ["about", "projects", "skills", "contact"] as const;
+  const shortcuts = ["about", "experience", "projects", "skills", "contact"] as const;
   const copy = $derived(messages().chat);
   let dock: HTMLDivElement;
   let launcher: HTMLButtonElement;

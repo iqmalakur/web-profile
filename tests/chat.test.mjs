@@ -4,6 +4,7 @@ import { chatPayload, parseAnswer } from "../src/lib/chat/conversation.ts";
 import { handleChat } from "../src/lib/server/assistant.ts";
 import { systemPrompt } from "../src/lib/server/prompts.ts";
 import { portfolioContext } from "../src/lib/server/portfolio.ts";
+import { experiences, formatPeriod } from "../src/lib/content/experience.ts";
 import { projects } from "../src/lib/content/projects.ts";
 import { profile } from "../src/lib/content/profile.ts";
 
@@ -228,6 +229,43 @@ test("streams only visible text and masks identity in context, question and hist
   for (const project of projects) assert.ok(payload.includes(project.name));
 });
 
+test("experience is localized and masked independently of the optional desk snapshot", async () => {
+  for (const lang of ["en", "id"]) {
+    const snapshot = lang === "en" ? undefined : { ...unexplored, monitor: true };
+    const payload = chatPayload("Senja Solutions?", [], lang, "experience", snapshot);
+    let sent;
+    await handleChat(request(payload, { "x-vercel-forwarded-for": "192.0.2.16" }), env, async (_, options) => {
+      sent = options.body;
+      return new Response(null, { status: 429 });
+    });
+    const prompt = JSON.parse(sent).systemInstruction.parts[0].text;
+    const portfolio = readPortfolio(prompt);
+    assert.deepEqual(readExploration(prompt), snapshot);
+    assert.equal(portfolio.active, "experience");
+    assert.ok(portfolio.terminal.goto.includes("/goto experience"));
+    assert.equal(portfolio.experience.length, experiences.length);
+    experiences.forEach((entry, index) => {
+      const org = entry.organization;
+      assert.ok(!sent.includes(org.name));
+      if (org.website) assert.ok(!sent.includes(new URL(org.website).hostname.replace(/^www\./, "")));
+      const role = portfolio.experience[index];
+      assert.equal(role.organization, `{${org.key}}`);
+      assert.equal(role.role, entry.role);
+      assert.equal(role.period, formatPeriod(entry, lang));
+      assert.equal(role.summary, entry.summary[lang]);
+      assert.deepEqual(role.highlights, entry.highlights?.map((line) => line[lang]));
+      assert.deepEqual(role.tools, entry.tools);
+      assert.ok(!("id" in role || "website" in role || "aliases" in role));
+    });
+    const result = parseAnswer("{company_1}.\n[[go:experience]]", lang);
+    assert.equal(result.answer, "Senja Solutions.");
+    assert.deepEqual(result.links, [{
+      label: lang === "id" ? "Pengalaman" : "Experience",
+      href: lang === "id" ? "/id#experience" : "/#experience",
+    }]);
+  }
+});
+
 test("AI questions carry only the approved exploration fields in the prompt", async () => {
   const exploration = { ...unexplored, rotate: true, lamp: true, scramble: true, manualSolve: true };
   const payload = chatPayload("Apa lagi yang bisa dicoba?", [], "id", undefined, exploration);
@@ -329,6 +367,30 @@ test("client masks questions and up to five AI turns, skipping local commands", 
   assert.equal(payload.active, "about");
   assert.equal("adult" in payload, false);
   assert.equal("exploration" in payload, false);
+});
+
+test("organization tokens survive client history, server masking and partial replies", async () => {
+  const question = "Senja Solutions or senja.co.uk/jobs?";
+  const turn = { question: "Unjani?", answer: "PT Len Industri (Persero) and NCI." };
+  const client = chatPayload(question, [
+    { ...turn, remote: true }, { question: "/experience", answer: "Local only" },
+  ], "en");
+  assert.equal(client.question, "{company_1} or {company_1}?");
+  assert.deepEqual(client.history, [
+    { question: "{institution_1}?", answer: "{company_3} and {company_2}." },
+  ]);
+
+  // A direct request can bypass the browser's masking.
+  let sent;
+  await handleChat(request({ question, history: [turn] }, { "x-vercel-forwarded-for": "192.0.2.15" }),
+    env, async (_, options) => {
+      sent = JSON.parse(options.body);
+      return new Response(null, { status: 429 });
+    });
+  assert.deepEqual(sent.contents.map((entry) => entry.parts[0].text),
+    [client.history[0].question, client.history[0].answer, client.question]);
+  assert.equal(parseAnswer("At {company_", "en", true).answer, "At");
+  assert.equal(parseAnswer("At {company_1}", "en").answer, "At Senja Solutions");
 });
 
 test("server masks raw visitor details again and drops unknown page IDs", async () => {

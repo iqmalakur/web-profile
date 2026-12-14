@@ -1,5 +1,6 @@
 import { completions, destinationIds } from "../chat/commands.ts";
 import { contactContext, maskIdentity } from "../chat/identity.ts";
+import { experiences, formatPeriod } from "../content/experience.ts";
 import { highlightedProjects, projects } from "../content/projects.ts";
 import { skillGroups } from "../content/skills.ts";
 import { en } from "../i18n/en.ts";
@@ -20,6 +21,14 @@ export function portfolioContext(lang: Locale, active?: string) {
       shortcuts: cube.instructions,
     },
     about: home.paragraphs,
+    experience: experiences.map((entry) => ({
+      role: entry.role,
+      organization: `{${entry.organization.key}}`,
+      period: formatPeriod(entry, lang),
+      summary: entry.summary[lang],
+      highlights: entry.highlights?.map((highlight) => highlight[lang]),
+      tools: entry.tools,
+    })),
     projects: highlightedProjects.map((p) => p.id),
     catalog: projects.map((p) => ({
       id: p.id, name: p.name, category: p.category?.[lang], summary: p.summary[lang],

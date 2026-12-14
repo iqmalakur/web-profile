@@ -1,3 +1,4 @@
+import { experiences, type Organization } from "../content/experience.ts";
 import { contacts, profile } from "../content/profile.ts";
 
 const token = /\{([\w-]+)\}/gi;
@@ -15,7 +16,7 @@ function identityPattern(names: Iterable<string>) {
   const urlChars = String.raw`[^\s<>()\[\]{}"']`;
   const urlEnd = String.raw`[^\s<>()\[\]{}"'.,!?;:]`;
   const urlTail = String.raw`(?:[/#?](?:${urlChars}*${urlEnd})?)?`;
-  const bareHost = String.raw`(?:[\w-]+\.)+(?:com|org|net|dev|io|app|me|id|co|edu|gov|info|biz|ai|xyz|social|tech|online|site)(?![\w-]|\.[\w-])`;
+  const bareHost = String.raw`(?:[\w-]+\.)+(?:com|org|net|dev|io|app|me|id|co|uk|edu|gov|info|biz|ai|xyz|social|tech|online|site)(?![\w-]|\.[\w-])`;
   const secret = String.raw`(?:sk-[\w-]{12,}|AIza[\w-]{20,}|gsk_[\w-]{12,}|gh[pousr]_[\w-]{12,}|github_pat_[\w-]{12,}|A(?:KIA|SIA)[A-Z0-9]{16}|xox[baprs]-[\w-]{12,}|eyJ[\w-]+\.[\w-]+\.[\w-]+|Bearer\s+[\w.+/=-]{11,}[\w+/=-]|(?:api[_ -]?key|access[_ -]?token|secret[_ -]?key|token)\s*[:=]\s*(?:"[^"\s]{8,}"|'[^'\s]{8,}'|[\w.+/=-]{7,}[\w+/=-]))`;
   return new RegExp([
     String.raw`(?<placeholder>${token.source})`,
@@ -28,7 +29,7 @@ function identityPattern(names: Iterable<string>) {
   ].join("|"), "giu");
 }
 
-export function createIdentity(entries: typeof contacts) {
+export function createIdentity(entries: typeof contacts, organizations: Organization[] = []) {
   const values = new Map<string, string>([
     ["nickname", profile.nickname],
     ["name", profile.name],
@@ -91,6 +92,31 @@ export function createIdentity(entries: typeof contacts) {
   aliases.set(normalizeAlias(profile.lastName), "{last_name}");
   aliases.set(normalizeAlias(profile.brand), "{brand}");
   aliases.set(normalizeAlias(profile.nickname + profile.brand), "{nickname} {brand}");
+
+  // Organization tokens can be restored in replies but are never contact channels.
+  const reserved = new Set(values.keys());
+  for (const { key, name, aliases: variants = [], website } of organizations) {
+    if (!/^(company|institution)_\d+$/.test(key) || reserved.has(key) ||
+        !name.trim() || (values.has(key) && values.get(key) !== name)) {
+      throw new Error(`Invalid or conflicting organization: ${key}`);
+    }
+    values.set(key, name);
+    const token = `{${key}}`;
+    for (const variant of [name, ...variants]) {
+      const alias = normalizeAlias(variant.trim());
+      if (!alias || (aliases.has(alias) && aliases.get(alias) !== token)) {
+        throw new Error(`Invalid or conflicting organization alias: ${alias}`);
+      }
+      aliases.set(alias, token);
+    }
+    if (website) {
+      const host = new URL(website).hostname.replace(/^www\./, "");
+      if (domains.has(host) && domains.get(host) !== key) {
+        throw new Error(`Conflicting organization domain: ${host}`);
+      }
+      domains.set(host, key);
+    }
+  }
   const patterns = identityPattern(aliases.keys());
 
   function maskIdentity(text: string): string {
@@ -139,4 +165,6 @@ export function createIdentity(entries: typeof contacts) {
   return { contactContext: Object.fromEntries(fields), maskIdentity, restoreIdentity };
 }
 
-export const { contactContext, maskIdentity, restoreIdentity } = createIdentity(contacts);
+export const { contactContext, maskIdentity, restoreIdentity } = createIdentity(
+  contacts, experiences.map(({ organization }) => organization),
+);

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
+import { experiences, formatPeriod } from "../src/lib/content/experience.ts";
+import { profile } from "../src/lib/content/profile.ts";
 import { projects } from "../src/lib/content/projects.ts";
 import { skillGroups } from "../src/lib/content/skills.ts";
 import { en } from "../src/lib/i18n/en.ts";
@@ -63,10 +65,14 @@ for (const [lang, text] of Object.entries({ en, id })) {
       assert.ok(header);
       const homeLink = new RegExp(`<a href="${prefix || "/"}"[^>]*>${text.nav.homeLink}</a>`, "g");
       assert.equal(header.match(homeLink)?.length, 2, "Desktop and mobile home links");
-      for (const link of ["#about", "#work", "#skills", "#contact"]) {
+      for (const link of ["#about", "#experience", "#work", "#skills", "#contact"]) {
         const target = link === "#contact" ? link : (prefix || "/") + link;
         assert.equal(header.split(`href="${target}"`).length - 1, 2, `Desktop and mobile links to ${target}`);
       }
+      const experienceLink = new RegExp(
+        `<a href="${prefix || "/"}#experience"[^>]*>\\s*${text.nav.experience}\\s*</a>`, "g",
+      );
+      assert.equal(header.match(experienceLink)?.length, 2, "Localized desktop and mobile experience links");
       assert.ok(html.includes(`hreflang="en" href="${path || "/"}"`));
       assert.ok(html.includes(`hreflang="id" href="/id${path}"`));
       assert.ok(html.includes(text.nav.invitation));
@@ -100,6 +106,29 @@ for (const [lang, text] of Object.entries({ en, id })) {
         assert.ok(html.includes(`href="${prefix}/projects"`));
         assert.ok(html.includes(text.home.intro));
         assert.ok(html.includes("Skills &amp; Tools"));
+
+        const main = html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+        assert.ok(main);
+        const sections = Array.from(main.matchAll(/<section\b[^>]*\bid="([^"]+)"/g), ([, section]) => section)
+          .filter((section) => ["about", "experience", "work"].includes(section));
+        assert.deepEqual(sections, ["about", "experience", "work"]);
+
+        const timeline = main.match(/<section\b[^>]*\bid="experience"[^>]*>[\s\S]*?<\/section>/)?.[0];
+        assert.ok(timeline);
+        assert.ok(timeline.includes(text.nav.experience));
+        assert.ok(timeline.includes(`href="${profile.contacts.linkedin.value}"`));
+        assert.ok(timeline.includes(lang === "id" ? "Des 2025 – Sekarang" : "Dec 2025 – Present"));
+        const roles = timeline.match(/<ol\b[^>]*>[\s\S]*?<\/ol>/)?.[0];
+        assert.ok(roles, "Experience is an ordered list");
+        const entries = roles.split(/<h3\b[^>]*>/).slice(1);
+        assert.equal(entries.length, experiences.length);
+        experiences.forEach((entry, index) => {
+          assert.ok(entries[index].startsWith(entry.role));
+          assert.ok(entries[index].includes(entry.organization.name));
+          assert.ok(entries[index].includes(entry.summary[lang]));
+          assert.ok(roles.includes(formatPeriod(entry, lang)));
+          assert.equal(entries[index].includes('class="tools'), Boolean(entry.tools?.length));
+        });
 
         const items = html.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) ?? [];
         for (const group of skillGroups) {

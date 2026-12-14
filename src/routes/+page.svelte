@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Experience from "$lib/components/Experience.svelte";
   import Hero from "$lib/components/Hero.svelte";
   import ProjectCard from "$lib/components/ProjectCard.svelte";
   import Skills from "$lib/components/Skills.svelte";
@@ -36,6 +37,8 @@
     {/each}
   </div>
 </section>
+
+<Experience />
 
 <section class="shell section" id="work" aria-labelledby="work-heading">
   <div class="section-heading">
