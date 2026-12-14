@@ -11,11 +11,63 @@ Use a Node.js release supported by Vite and the pnpm version in `package.json`.
 pnpm install --frozen-lockfile
 pnpm dev
 pnpm check
+pnpm test:chat
 pnpm test:cube
 pnpm build
 pnpm test:i18n
 pnpm preview
 ```
+
+## Ask AKUR
+
+The terminal works without a key. Type `/` for suggestions. `/about`,
+`/projects`, `/skills`, and `/contact` show information in the terminal.
+`/goto projects` moves to the work section. `/clear` clears the conversation.
+Minimizing keeps the conversation in memory. Reloading discards it.
+
+Edit public details in `src/lib/content/profile.ts`. Add a field under
+`profile.contacts` to register a contact for the AI prompt, masking,
+substitution and `/contact`. Leave `value` empty to hide it. Only use
+public values since the browser bundle contains them.
+
+```ts
+mastodon: { type: "social", label: "Mastodon", value: "https://example.social/@yourhandle" },
+booking: { type: "url", label: "Calendar", context: "bookingPage", value: "https://example.org/book" },
+```
+
+The key sets the placeholder. The examples produce `mastodonProfile` → `{mastodon}`
+and `bookingPage` → `{booking}` in the prompt. Use lowercase keys with underscores.
+The optional `context` overrides the prompt field name. Supported types are
+`email`, `phone`, `domain` (hostname only), `text`, `url` and `social`.
+Social profiles also appear in the footer and mobile menu. Use `url` for
+a link that should only appear in chat.
+
+To enable AI responses, copy `.env.example` to `.env`, set `GEMINI_API_KEY`
+and restart the dev server. `GEMINI_MODEL` is optional. Vite serves
+`/api/chat` in development and preview. On Vercel, configure the same server
+environment variables and redeploy to use `api/chat.ts`. Serving the
+`build/` directory alone only supports local commands.
+
+Opening the terminal checks availability with `GET /api/chat` without
+contacting Google. The Vercel function checks the country again on POST.
+The allowlist lives in `src/lib/server/regions.ts`. If a country is outside
+the list or cannot be determined, visitors can still use slash commands.
+The local Vite server runs without Vercel geolocation.
+
+Natural-language questions, including the example buttons, use Gemini.
+The server builds context from the public portfolio, the active section or
+project ID and up to five recent AI exchanges. Suggested destinations are
+resolved to local links and opened only when the visitor clicks them.
+The browser and server mask recognized details before forwarding messages.
+Only public profile tokens are restored for display. Filtering can miss
+personal information in free text. Avoid sending private or confidential data.
+
+Review the [Gemini API terms](https://ai.google.dev/gemini-api/terms)
+before enabling public access. The terminal includes an age notice and a
+bilingual privacy policy. The notice does not verify the visitor's age.
+Run `pnpm test:chat` for offline tests with simulated provider responses.
+The in-memory limit of 10 requests per minute per client applies separately
+to each server instance. Use platform controls for a shared limit.
 
 ## Languages
 

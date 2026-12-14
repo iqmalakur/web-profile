@@ -1,8 +1,10 @@
 <script lang="ts">
   import Workspace from "$lib/scenes/Workspace.svelte";
+  import { contacts } from "$lib/content/profile";
   import { messages } from "$lib/i18n";
 
   const home = $derived(messages().home);
+  const github = contacts.find(({ key }) => key === "github")?.link;
 </script>
 
 <section class="hero" aria-labelledby="hero-heading">
@@ -18,9 +20,11 @@
         <a class="button primary" href="#work">
           {home.viewWork} <span aria-hidden="true">↓</span>
         </a>
-        <a class="text-link light" href="https://github.com/iqmalakur">
-          GitHub <span aria-hidden="true">↗</span>
-        </a>
+        {#if github}
+          <a class="text-link light" href={github.href}>
+            {github.label} <span aria-hidden="true">↗</span>
+          </a>
+        {/if}
       </div>
     </div>
 

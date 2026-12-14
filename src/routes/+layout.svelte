@@ -5,6 +5,8 @@
   import BrandMark from "$lib/brand/BrandMark.svelte";
   import LanguageSwitch from "$lib/components/LanguageSwitch.svelte";
   import MobileMenu from "$lib/components/MobileMenu.svelte";
+  import AskAkur from "$lib/chat/AskAkur.svelte";
+  import { contacts, profile, socialLinks as socials } from "$lib/content/profile";
   import { href, locale, messages } from "$lib/i18n";
   import "../style.css";
 
@@ -17,9 +19,10 @@
     { href: `${home}#work`, label: nav.projects },
     { href: `${home}#skills`, label: "Skills & Tools" },
   ]);
-  const email = "iakbarkurnia@gmail.com";
+  const email = contacts.find(({ key }) => key === "email")?.link;
   let header: HTMLElement;
   let current = $state("");
+  const activeHash = $derived(current.startsWith(home) ? current.slice(home.length) : current || page.url.hash);
 
   $effect(() => {
     document.documentElement.lang = locale();
@@ -78,9 +81,9 @@
 </script>
 
 {#snippet socialLinks()}
-  <a href="https://github.com/iqmalakur">GitHub <span aria-hidden="true">↗</span></a>
-  <a href="https://www.linkedin.com/in/iqmalakur/">LinkedIn <span aria-hidden="true">↗</span></a>
-  <a href="https://instagram.com/iqmal.akur">Instagram <span aria-hidden="true">↗</span></a>
+  {#each socials as link (link.href)}
+    <a href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>
+  {/each}
 {/snippet}
 
 <a class="skip-link" href="#main-content">{nav.skip}</a>
@@ -121,17 +124,21 @@
       <div>
         <p class="eyebrow">{nav.contact}</p>
         <h2>{nav.invitation}</h2>
-        <a class="email" href="mailto:{email}">
-          {email} <span aria-hidden="true">↗</span>
-        </a>
+        {#if email}
+          <a class="email" href={email.href}>
+            {email.label} <span aria-hidden="true">↗</span>
+          </a>
+        {/if}
       </div>
       <nav aria-label={nav.social}>
         {@render socialLinks()}
       </nav>
     </div>
-    <p class="copyright">© {new Date().getFullYear()} Iqmal Akbar Kurnia</p>
+    <p class="copyright">© {new Date().getFullYear()} {profile.name}</p>
   </div>
 </footer>
+
+<AskAkur section={activeHash} />
 
 <style>
   .site-header {

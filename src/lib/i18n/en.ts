@@ -1,4 +1,46 @@
+import { profile } from "../content/profile.ts";
+
 export const en = {
+  chat: {
+    title: "AI portfolio assistant",
+    intro: `Ask me about ${profile.nickname}’s work, his projects, or the tools he uses.`,
+    examples: ["What does AKUR mean?", `What has ${profile.nickname} built?`, "What’s his tech stack?"],
+    prompt: "Ask a question or type /",
+    send: "Send",
+    stop: "Stop",
+    minimize: "Minimize chat",
+    interrupted: "Response stopped.",
+    clear: "Clear chat",
+    thinking: "Thinking…",
+    unavailable: "AI is unavailable. Try /help for local commands.",
+    limited: "Request limit reached. Try again later or use /help.",
+    checking: "Checking AI availability…",
+    restricted: "AI chat isn’t available in your region on Google’s free tier. You can still use local commands.",
+    unknownRegion: "We couldn’t check AI availability. Local commands still work.",
+    localPrompt: "Type / to see commands",
+    localTitle: "Local commands",
+    localHint: "Type /help to see all available commands.",
+    notice: "Your messages are sent to Google to generate replies. Please keep personal and sensitive details private. If you’re under 18, please don’t use this AI chat.",
+    learnMore: "Learn more",
+    privacy: {
+      title: "Privacy policy",
+      close: "Close privacy policy",
+      terms: "Gemini API terms",
+      google: "Google Privacy Policy",
+      sections: [
+        { title: "Using Ask AKUR", body: "AI chat is for adults aged 18 and over. Anyone can use slash commands. The commands run in your browser and aren’t sent to Google." },
+        { title: "What Google receives", body: "For each AI reply, the server sends your question, up to five previous AI exchanges, public portfolio information and the public ID of the page, section or project you’re viewing. This helps the assistant understand questions like “How was this built?”" },
+        { title: "What to keep private", body: "Please leave out personal, sensitive and confidential information. The chat masks recognized details such as email addresses and phone numbers, but it can miss names or details in free text." },
+        { title: "How messages are used", body: "Google uses messages and replies to provide and improve its services. Human reviewers may read them. This site keeps chat history in page memory. Reloading or using /clear removes only your local copy." },
+        { title: "Location and request limits", body: "Vercel estimates your country from your IP address to check AI availability. The server also uses the IP temporarily to limit request frequency." },
+      ],
+    },
+    unknown: "Unknown command. Type /help to see the available commands.",
+    commands: {
+      help: "List commands", about: `About ${profile.nickname}`, projects: "Browse projects",
+      skills: "Skills & tools", contact: "Contact details", goto: "Go to a section", clear: "Clear chat",
+    },
+  },
   nav: {
     about: "About",
     projects: "Projects",

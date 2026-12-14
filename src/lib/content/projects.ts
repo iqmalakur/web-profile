@@ -1,4 +1,4 @@
-import type { Localized } from "$lib/i18n/paths";
+import type { Localized } from "../i18n/paths";
 
 export interface Image {
   src: string;
