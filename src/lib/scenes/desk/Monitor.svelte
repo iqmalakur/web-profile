@@ -1,49 +1,70 @@
 <script lang="ts">
+  import { getBot } from "$lib/chat/bot-context";
   import { messages } from "$lib/i18n";
-  import { onMount, tick } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import Cube from "./cube/Cube.svelte";
   import { createSolver } from "./cube/solver";
   import Editor from "./Editor.svelte";
   import Taskbar from "./Taskbar.svelte";
 
-  let { focused, onFocus }: {
-    focused: boolean;
-    onFocus: (active: boolean) => void;
-  } = $props();
+  let { onExplore }: { onExplore: () => void } = $props();
 
+  const bot = getBot();
+  const { monitor } = bot;
+  let modal: HTMLDialogElement;
+  let desktop: HTMLDivElement;
+  let opener: HTMLElement | null;
   type App = "code" | "chrome";
   let active = $state<App>("code");
   let opened = $state(false);
   let windowPane: HTMLDivElement;
   const solver = createSolver();
   onMount(solver.mount);
+  onDestroy(() => monitor.set(null));
 
-  function select(app: App) {
+  async function select(app: App) {
+    const activating = !modal.open;
+    if (!activating && app === active) return;
+
     if (app === "chrome") opened = true;
     active = app;
-    onFocus(true);
-  }
+    if (activating) {
+      opener = desktop.querySelector(":focus") ?? desktop.querySelector(".enlarge");
+      onExplore();
+      bot.dismiss();
+      // Move the live desktop so the editor and puzzle keep their state.
+      modal.append(desktop);
+      modal.showModal();
+      $monitor = modal;
+    }
 
-  async function enter(app: App) {
-    select(app);
+    bot.record(app === "chrome" ? "chrome" : "monitor");
     await tick();
     windowPane.focus({ preventScroll: true });
+  }
+
+  async function backToDesk() {
+    modal.before(desktop);
+    $monitor = null;
+    bot.dismiss();
+    await tick();
+    opener?.focus({ preventScroll: true });
   }
 
   const desk = $derived(messages().desk);
 </script>
 
-<div class="desktop" class:focused>
+<div class="desktop" bind:this={desktop}>
   <div
     bind:this={windowPane}
     class="window"
     tabindex="-1"
     role="group"
     aria-label={active === "code" ? desk.editor : desk.demo}
-    inert={!focused}
+    inert={!$monitor}
   >
     <div class="app" hidden={active !== "code"}>
-      <Editor openBrowser={() => enter("chrome")} />
+      <Editor openBrowser={() => select("chrome")} />
     </div>
     {#if opened}
       <div class="app" hidden={active !== "chrome"}>
@@ -51,37 +72,64 @@
           <span class="address">localhost:5173</span>
         </div>
         <div class="page">
-          <Cube solve={solver.solve} />
+          <Cube
+            solve={solver.solve}
+            onResult={(action) => bot.record(action, { silent: !modal.open || active !== "chrome" })}
+          />
         </div>
       </div>
     {/if}
   </div>
 
-  {#if !focused}
-    <button
-      type="button"
-      class="enlarge"
-      aria-label={desk.enlarge}
-      onclick={() => enter(active)}
-    ></button>
-  {:else}
-    <button
-      type="button"
-      class="minimize"
-      aria-label={desk.minimize}
-      onclick={() => onFocus(false)}
-    >
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-        <path d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6" stroke="currentColor" stroke-width="2" />
-      </svg>
-    </button>
-  {/if}
+  <button
+    type="button"
+    class="enlarge"
+    aria-haspopup="dialog"
+    aria-label={desk.enlarge}
+    hidden={!!$monitor}
+    onclick={() => select(active)}
+  ></button>
   <div data-monitor-control>
     <Taskbar {active} onSelect={select} />
   </div>
 </div>
 
+<dialog data-monitor bind:this={modal} closedby="any" onclose={backToDesk} aria-label={desk.apps}>
+  <button type="button" class="minimize" aria-label={desk.back} title={desk.back} onclick={() => modal.close()}>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+      <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  </button>
+</dialog>
+
 <style>
+  :global(html:has(dialog[data-monitor][open])) {
+    overflow: hidden;
+  }
+
+  dialog {
+    --monitor-bar: clamp(3rem, 6dvh, 4rem);
+    --monitor-top: clamp(2.75rem, 5dvh, 3.5rem);
+    position: fixed;
+    inset: 0;
+    width: 80vw;
+    height: 80dvh;
+    max-width: none;
+    max-height: none;
+    border: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    background: #181a20;
+    border-radius: clamp(0.6rem, 1vw, 1rem);
+    box-shadow: 0 0 0 1px #ffffff24, 0 1.5rem 5rem #0008;
+  }
+
+  dialog::backdrop {
+    background: #100d0bc2;
+    backdrop-filter: blur(5px);
+  }
+
   .desktop {
     /* Fit a larger desktop into the same projected monitor plane. */
     --ui-scale: 0.9;
@@ -99,6 +147,13 @@
     border-radius: 1cqw;
     overflow: hidden;
     box-shadow: inset 0 0 0 1px #ffffff19;
+  }
+
+  :global(dialog[data-monitor]) .desktop {
+    --ui-scale: 1;
+    border-radius: 0;
+    grid-template-rows: minmax(0, 1fr) var(--monitor-bar);
+    container-type: inline-size;
   }
 
   .window, .app {
@@ -131,6 +186,21 @@
     height: calc(100% - 6cqw);
   }
 
+  :global(dialog[data-monitor]) .address-bar {
+    height: var(--monitor-top);
+    padding: 0 calc(var(--monitor-top) + 0.5rem) 0 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  :global(dialog[data-monitor]) .address {
+    padding-inline: 1rem;
+  }
+
+  :global(dialog[data-monitor]) .page {
+    height: calc(100% - var(--monitor-top));
+    container: puzzle-page / size;
+  }
+
   button {
     position: absolute;
     padding: 0;
@@ -153,27 +223,19 @@
     place-items: center;
     top: 0;
     right: 0;
-    width: 7cqw;
-    height: 6cqw;
-    cursor: zoom-out;
+    z-index: 1;
+    width: var(--monitor-top);
+    height: var(--monitor-top);
+    cursor: pointer;
   }
 
   .minimize:hover {
     background: #ffffff20;
   }
 
-  .minimize svg {
-    width: 3.3cqw;
-    height: 3.3cqw;
-  }
-
   @media (max-width: 35rem) {
     .desktop {
       --ui-scale: 0.95;
-    }
-
-    .focused {
-      transform: scale(1.15);
     }
   }
 </style>

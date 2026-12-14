@@ -1,41 +1,73 @@
-.ask-launcher, .ask-terminal {
+.akur-bot-dock, .akur-bot-terminal {
   position: fixed;
   inset: auto max(1.4rem, env(safe-area-inset-right)) max(1.4rem, env(safe-area-inset-bottom)) auto;
+}
+
+.akur-bot-dock {
+  --size: 3.25rem;
+  z-index: 3;
+}
+
+.akur-bot-launcher, .akur-bot-terminal {
   color: #f3e8d8;
   background: #191715;
   border: 1px solid #775642;
   box-shadow: 0 14px 45px #0e0b092e, 0 3px 10px #0e0b091c;
 }
 
-.ask-launcher {
-  z-index: 3;
+.akur-bot-launcher {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  height: 3.25rem;
-  padding-inline: 1rem 1.2rem;
+  flex-direction: row-reverse;
+  height: var(--size);
+  padding: 0;
   border-radius: 2rem;
   font-weight: 600;
   font-size: 0.96rem;
   cursor: pointer;
 }
 
-.ask-launcher svg, .ask-terminal header > svg, .ask-terminal .signature svg,
-.ask-terminal .question span, .ask-terminal .answer > span, .ask-terminal .prompt > span,
-.ask-terminal .welcome button span, .ask-terminal code, .ask-terminal .hint button {
+.akur-bot-launcher svg {
+  width: calc(var(--size) - 2px);
+}
+
+.akur-bot-launcher span {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.akur-bot-launcher:focus-visible span {
+  max-width: 8rem;
+  padding-left: 1.1rem;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .akur-bot-launcher:hover span {
+    max-width: 8rem;
+    padding-left: 1.1rem;
+    opacity: 1;
+  }
+}
+
+.akur-bot-launcher svg, .akur-bot-terminal header > svg, .akur-bot-terminal .signature svg,
+.akur-bot-terminal .question span, .akur-bot-terminal .answer > span, .akur-bot-terminal .prompt > span,
+.akur-bot-terminal .welcome button span, .akur-bot-terminal code, .akur-bot-terminal .hint button {
   color: var(--copper);
 }
 
-.ask-launcher:hover {
+.akur-bot-launcher:hover {
   border-color: var(--copper);
   background: #29211d;
 }
 
-html:has(.ask-terminal[open]) {
+html:has(.akur-bot-terminal[open]) {
   overflow: hidden;
 }
 
-.ask-terminal {
+.akur-bot-terminal {
   width: min(28.5rem, 100vw - 2rem);
   margin: 0;
   padding: 0;
@@ -45,17 +77,17 @@ html:has(.ask-terminal[open]) {
   --rule: 1px solid var(--dark-line);
 }
 
-.ask-terminal::backdrop {
+.akur-bot-terminal::backdrop {
   background: #100b071f;
 }
 
-.ask-terminal .terminal-body {
+.akur-bot-terminal .terminal-body {
   height: min(35rem, 100dvh - 3rem);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
-.ask-terminal button {
+.akur-bot-terminal button {
   border: 0;
   background: none;
   padding: 0;
@@ -64,18 +96,18 @@ html:has(.ask-terminal[open]) {
   text-align: start;
 }
 
-.ask-terminal :focus-visible {
+.akur-bot-terminal :focus-visible {
   outline-color: var(--copper);
   outline-offset: -2px;
 }
 
-.ask-terminal header, .ask-terminal .prompt, .ask-terminal .signature, .ask-terminal .hint {
+.akur-bot-terminal header, .akur-bot-terminal .prompt, .akur-bot-terminal .signature, .akur-bot-terminal .hint {
   display: flex;
   align-items: center;
   gap: 0.65rem;
 }
 
-.ask-terminal header {
+.akur-bot-terminal header {
   padding: 0.25rem 0.5rem 0.25rem 1.15rem;
   background: #241f1b;
   border-bottom: var(--rule);
@@ -83,12 +115,12 @@ html:has(.ask-terminal[open]) {
   gap: 0.35rem;
 }
 
-.ask-terminal header strong {
+.akur-bot-terminal header strong {
   margin: 0 auto 0 0.25rem;
   font-weight: 600;
 }
 
-.ask-terminal header button {
+.akur-bot-terminal header button {
   display: grid;
   place-items: center;
   width: 2.6rem;
@@ -97,35 +129,35 @@ html:has(.ask-terminal[open]) {
   font-size: 1.5rem;
 }
 
-.ask-terminal .transcript, .ask-terminal .suggestions {
+.akur-bot-terminal .transcript, .akur-bot-terminal .suggestions {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-color: #695242 transparent;
   scrollbar-width: thin;
 }
 
-.ask-terminal .transcript {
+.akur-bot-terminal .transcript {
   padding: 1.25rem;
   overflow-wrap: anywhere;
 }
 
-.ask-terminal .signature {
+.akur-bot-terminal .signature {
   margin-block: 0.75rem 1.15rem;
   flex-wrap: wrap;
   color: var(--ash);
   font-size: 0.8rem;
 }
 
-.ask-terminal .signature span {
+.akur-bot-terminal .signature span {
   border-left: var(--rule);
   padding-left: 0.75rem;
 }
 
-.ask-terminal p {
+.akur-bot-terminal p {
   margin: 0 0 1.15rem;
 }
 
-.ask-terminal .welcome button {
+.akur-bot-terminal .welcome button {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -134,22 +166,22 @@ html:has(.ask-terminal[open]) {
   border-top: var(--rule);
 }
 
-.ask-terminal .welcome button:hover, .ask-terminal header button:hover, .ask-terminal a:hover {
+.akur-bot-terminal .welcome button:hover, .akur-bot-terminal header button:hover, .akur-bot-terminal a:hover {
   color: #f4b187;
 }
 
-.ask-terminal .question, .ask-terminal .answer {
+.akur-bot-terminal .question, .akur-bot-terminal .answer {
   display: grid;
   grid-template-columns: 1rem 1fr;
   gap: 0.55rem;
 }
 
-.ask-terminal .answer {
+.akur-bot-terminal .answer {
   color: #dad1c6;
   margin-block: 0.65rem 1.65rem;
 }
 
-.ask-terminal a {
+.akur-bot-terminal a {
   display: block;
   padding-top: 0.45rem;
   color: #e8a883;
@@ -157,32 +189,32 @@ html:has(.ask-terminal[open]) {
   text-underline-offset: 0.2em;
 }
 
-.ask-terminal form {
+.akur-bot-terminal form {
   position: relative;
   padding: 0.8rem 1rem;
   border-top: var(--rule);
 }
 
-.ask-policy .terminal-body {
+.akur-bot-policy .terminal-body {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
-.ask-policy::backdrop {
+.akur-bot-policy::backdrop {
   background: #100b0780;
 }
 
-.ask-policy .transcript {
+.akur-bot-policy .transcript {
   font: 0.9rem/1.55 Inter, sans-serif;
   color: #dad1c6;
 }
 
-.ask-policy h3 {
+.akur-bot-policy h3 {
   margin: 0 0 0.35rem;
   color: #f3e8d8;
   font-size: 0.96rem;
 }
 
-.ask-terminal a.destination {
+.akur-bot-terminal a.destination {
   width: fit-content;
   margin-top: 0.75rem;
   padding: 0.5rem 0.8rem;
@@ -192,22 +224,22 @@ html:has(.ask-terminal[open]) {
   text-decoration: none;
 }
 
-.ask-terminal a.destination:hover {
+.akur-bot-terminal a.destination:hover {
   border-color: var(--copper);
 }
 
-.ask-terminal .prompt {
+.akur-bot-terminal .prompt {
   background: #100f0e;
   border: var(--rule);
   border-radius: 0.55rem;
   padding: 0.3rem 0.3rem 0.3rem 0.8rem;
 }
 
-.ask-terminal .prompt:focus-within {
+.akur-bot-terminal .prompt:focus-within {
   border-color: var(--copper);
 }
 
-.ask-terminal input {
+.akur-bot-terminal input {
   min-width: 0;
   flex: 1;
   font: 1rem var(--mono);
@@ -218,12 +250,12 @@ html:has(.ask-terminal[open]) {
   outline: none;
 }
 
-.ask-terminal input::placeholder {
+.akur-bot-terminal input::placeholder {
   color: #afa397;
   font-size: 0.86rem;
 }
 
-.ask-terminal .prompt button {
+.akur-bot-terminal .prompt button {
   display: grid;
   place-items: center;
   border-radius: 0.35rem;
@@ -234,30 +266,30 @@ html:has(.ask-terminal[open]) {
   font: 650 1.25rem Inter, sans-serif;
 }
 
-.ask-terminal button:disabled {
+.akur-bot-terminal button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 
-.ask-terminal .hint {
+.akur-bot-terminal .hint {
   margin-top: 0.6rem;
   color: #beb1a5;
   font: 0.73rem/1.4 Inter, sans-serif;
 }
 
-.ask-terminal .hint .help {
+.akur-bot-terminal .hint .help {
   font: 0.85rem var(--mono);
   min-height: 2rem;
 }
 
-.ask-terminal .hint .policy-link {
+.akur-bot-terminal .hint .policy-link {
   color: #e8a883;
   text-decoration: underline;
   text-underline-offset: 0.15rem;
   font: inherit;
 }
 
-.ask-terminal .suggestions {
+.akur-bot-terminal .suggestions {
   position: absolute;
   bottom: 100%;
   inset-inline: 1rem;
@@ -267,7 +299,7 @@ html:has(.ask-terminal[open]) {
   border-radius: 0.55rem;
 }
 
-.ask-terminal .suggestions button {
+.akur-bot-terminal .suggestions button {
   width: 100%;
   display: flex;
   flex-wrap: wrap;
@@ -278,43 +310,39 @@ html:has(.ask-terminal[open]) {
   color: var(--ash);
 }
 
-.ask-terminal .suggestions button:is(:hover, [aria-selected="true"]) {
+.akur-bot-terminal .suggestions button:is(:hover, [aria-selected="true"]) {
   background: #443328;
   color: #ffcca9;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ask-launcher .cursor {
-    animation: ask-blink 1.2s steps(2, jump-none) 3;
+  .akur-bot-launcher span {
+    transition: max-width 180ms ease, padding-left 180ms ease, opacity 150ms ease;
   }
-  .ask-terminal[open] {
-    animation: ask-open 180ms ease-out;
+  .akur-bot-launcher .cursor {
+    animation: akur-bot-blink 1.2s steps(2, jump-none) 3;
+  }
+  .akur-bot-terminal[open] {
+    animation: akur-bot-open 180ms ease-out;
   }
 }
 
-@keyframes ask-blink {
+@keyframes akur-bot-blink {
   50% { opacity: 0; }
 }
 
-@keyframes ask-open {
+@keyframes akur-bot-open {
   from { opacity: 0; transform: translateY(10px); }
 }
 
 @media (max-width: 40rem) {
-  .ask-launcher {
-    right: 1rem;
+  .akur-bot-dock {
+    --size: 3rem;
+    right: max(1rem, env(safe-area-inset-right));
     bottom: max(1rem, env(safe-area-inset-bottom));
-    width: 3rem;
-    height: 3rem;
-    padding: 0;
-    justify-content: center;
   }
 
-  .ask-launcher span {
-    display: none;
-  }
-
-  .ask-terminal {
+  .akur-bot-terminal {
     inset: 0;
     margin: auto;
     width: calc(100vw - 1rem);
@@ -322,7 +350,7 @@ html:has(.ask-terminal[open]) {
     max-height: none;
   }
 
-  .ask-terminal .terminal-body {
+  .akur-bot-terminal .terminal-body {
     height: calc(100dvh - 1rem - env(safe-area-inset-bottom) - env(safe-area-inset-top));
   }
 }

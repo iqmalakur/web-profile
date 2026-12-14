@@ -184,4 +184,42 @@
     color: #cbd2dc;
     font-size: 2.45cqw;
   }
+
+  :global(dialog[data-monitor]) .taskbar {
+    border-width: 1px;
+  }
+
+  :global(dialog[data-monitor]) .apps {
+    gap: 0.4rem;
+  }
+
+  :global(dialog[data-monitor]) button {
+    min-width: var(--monitor-bar);
+    padding-bottom: 0.2rem;
+    border-radius: 0.5rem;
+  }
+
+  :global(dialog[data-monitor]) button[aria-pressed="true"]::after {
+    width: 1.2rem;
+    height: 0.16rem;
+    bottom: 0.2rem;
+  }
+
+  :global(dialog[data-monitor]) svg {
+    width: calc(var(--monitor-bar) * 0.6);
+    height: auto;
+  }
+
+  :global(dialog[data-monitor]) .clock {
+    gap: 0.16rem;
+    padding-inline: 1rem;
+  }
+
+  :global(dialog[data-monitor]) .hour {
+    font-size: 0.9rem;
+  }
+
+  :global(dialog[data-monitor]) .date {
+    font-size: 0.75rem;
+  }
 </style>

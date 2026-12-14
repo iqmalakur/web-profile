@@ -83,8 +83,8 @@ export function createWorkspace(host: HTMLElement, controls: Overlays) {
   const camera = new PerspectiveCamera(fov, aspect, 1, 80);
   const model = createDeskModel(scene);
   const { desk, leaves, light, bounce, bulb } = model;
-  const view = { yaw: 0.345, zoom: 0 };
-  desk.rotation.y = view.yaw;
+  let yaw = 0.345;
+  desk.rotation.y = yaw;
   let visible = true;
   let sway: gsap.core.Timeline | undefined;
 
@@ -99,15 +99,9 @@ export function createWorkspace(host: HTMLElement, controls: Overlays) {
     if (!visible) return;
 
     // Orbit the camera so the lights and their cached shadows stay in sync.
-    const yaw = desk.rotation.y - view.yaw * (1 - view.zoom);
-    const pitch = MathUtils.lerp(0.28, 0.085, view.zoom);
-    const center = model.screen.getWorldPosition(new Vector3());
-    const target = new Vector3(0, 1.76, 0).lerp(center, view.zoom);
-    camera.position.setFromSphericalCoords(distance, Math.PI / 2 - pitch, yaw).add(target);
+    const target = new Vector3(0, 1.76, 0);
+    camera.position.setFromSphericalCoords(distance, Math.PI / 2 - 0.28, desk.rotation.y - yaw).add(target);
     camera.lookAt(target);
-    camera.zoom = 1 + view.zoom * 0.77;
-    host.style.opacity = String(1 - MathUtils.smoothstep(view.zoom, 0.5, 1));
-    camera.updateProjectionMatrix();
     renderer.render(scene, camera);
     projectControls(model, camera, controls);
   }
@@ -129,17 +123,8 @@ export function createWorkspace(host: HTMLElement, controls: Overlays) {
 
   return {
     rotate(delta: number) {
-      view.yaw = MathUtils.clamp(view.yaw + delta, -0.46, 0.56);
+      yaw = MathUtils.clamp(yaw + delta, -0.46, 0.56);
       render();
-    },
-    focus(active: boolean) {
-      gsap.to(view, {
-        zoom: active ? 1 : 0,
-        duration: 0.55,
-        ease: "power2.inOut",
-        overwrite: true,
-        onUpdate: render,
-      });
     },
     illuminate(active: boolean) {
       light.visible = bounce.visible = active;
@@ -158,11 +143,9 @@ export function createWorkspace(host: HTMLElement, controls: Overlays) {
       size.disconnect();
       observer.disconnect();
       removeKeys();
-      gsap.killTweensOf(view);
       sway?.kill();
       light.shadow.dispose();
       model.key.shadow.dispose();
-      host.style.removeProperty("opacity");
       disposeScene(scene);
       renderer.dispose();
       renderer.forceContextLoss();

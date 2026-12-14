@@ -210,4 +210,69 @@
       font-size: 2.85cqw;
     }
   }
+
+  :global(dialog[data-monitor]) .editor {
+    font-size: clamp(0.8125rem, 1.2vw, 1.125rem);
+    line-height: 1.55;
+    grid-template-rows: var(--monitor-top) minmax(0, 1fr) clamp(7.25rem, 22dvh, 12rem);
+  }
+
+  :global(dialog[data-monitor]) .tabs {
+    margin-right: var(--monitor-top);
+    overflow-x: auto;
+    font-size: clamp(0.75rem, 1.1vw, 1rem);
+    white-space: nowrap;
+    scrollbar-width: thin;
+  }
+
+  :global(dialog[data-monitor]) .tabs button {
+    padding-inline: clamp(0.55rem, 1.4vw, 1.4rem);
+    border-top-width: 2px;
+  }
+
+  :global(dialog[data-monitor]) .tabs b {
+    font-size: 0.85em;
+    margin-right: 0.2rem;
+  }
+
+  :global(dialog[data-monitor]) .source {
+    padding: 1rem 0.5rem;
+  }
+
+  :global(dialog[data-monitor]) code {
+    column-gap: 1em;
+  }
+
+  :global(dialog[data-monitor]) .terminal {
+    padding: 0.4rem 1rem;
+    font-size: clamp(0.8rem, min(1.2vw, 2.8dvh), 1.1rem);
+    line-height: 1.5;
+    overflow: auto;
+  }
+
+  :global(dialog[data-monitor]) .panel-title {
+    font-size: 0.75rem;
+    border-bottom-width: 2px;
+    margin-bottom: 0.45rem;
+  }
+
+  :global(dialog[data-monitor]) .prompt {
+    margin: 0;
+  }
+
+  @media (max-width: 49rem) and (min-height: 32rem) {
+    :global(dialog[data-monitor]) .editor {
+      grid-template-rows: var(--monitor-top) minmax(0, 1fr) 12.5rem;
+    }
+  }
+
+  @media (max-width: 26rem) {
+    :global(dialog[data-monitor]) .tabs b {
+      display: none;
+    }
+
+    :global(dialog[data-monitor]) .terminal {
+      padding-inline: 0.5rem;
+    }
+  }
 </style>

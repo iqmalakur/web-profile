@@ -21,16 +21,109 @@ export const id: typeof en = {
     localPrompt: "Ketik / untuk melihat perintah",
     localTitle: "Perintah lokal",
     localHint: "Ketik /help untuk melihat semua perintah.",
-    notice: "Pesanmu dikirim ke Google untuk menghasilkan jawaban. Jangan bagikan informasi pribadi atau sensitif. Kalau usiamu belum 18 tahun, mohon jangan gunakan chat AI ini.",
+    notice: "Pertanyaanmu dan informasi tentang aktivitas meja yang sudah kamu coba dikirim ke Google " +
+      "untuk menghasilkan jawaban. Jangan bagikan informasi pribadi atau sensitif. " +
+      "Kalau usiamu belum 18 tahun, mohon jangan gunakan chat AI ini.",
     learnMore: "Selengkapnya",
+    dismissComment: "Tutup komentar",
+    returnToDesk: "Kembali ke meja",
+    hints: {
+      monitor: "Kode di monitor tadi bisa kamu lihat lebih dekat, lho.",
+      chrome: "Coba buka Chrome di monitor tadi. Ada yang bisa kamu mainkan 👀",
+    },
+    reactions: {
+      rotate: {
+        angle: "Gimana pemandangannya dari sana?",
+        side: "Dari sisi ini mejanya kelihatan bagus, ya.",
+        spot: "Lagi cari posisi yang pas buat lampunya?",
+      },
+      rotateBurst: {
+        dizzy: "Saya mulai agak pusing 😵‍💫",
+        coffee: "Awas, kopinya tumpah!",
+        ride: "Kalau diputar lagi, saya perlu sabuk pengaman.",
+      },
+      monitor: {
+        code: "Kode ini beneran dipakai buat Rubik di sini, lho.",
+        tab: "Lihat ikon Chrome di bawah? Coba buka, deh.",
+        review: "Mau sekalian code review? 👀",
+      },
+      chrome: {
+        turn: "Coba geser salah satu keping di sudut Rubik.",
+        game: "Mau main sebentar?",
+        timer: "Santai, saya nggak hitung waktunya, kok.",
+      },
+      lampOn: {
+        light: "Ah, akhirnya terang lagi.",
+        morning: "Selamat pagi, meja!",
+        plant: "Tanamannya ikut senang 🌱",
+      },
+      lampOff: {
+        power: "Nah, sekarang lebih hemat listrik.",
+        night: "Mode malam versi manual.",
+        glow: "Sekarang giliran monitornya yang bersinar.",
+      },
+      lampBurst: {
+        morse: "Lagi kirim kode Morse?",
+        switch: "Kasihan saklarnya 😭",
+        blink: "Lampunya lebih jago berkedip daripada saya.",
+      },
+      plant: {
+        water: "Yang ini nggak perlu disiram, kok.",
+        hello: "Kayaknya dia balas melambai 🌱",
+        breeze: "Daunnya kena angin sepoi-sepoi.",
+      },
+      plantBurst: {
+        innocent: "Tanamannya nggak salah apa-apa, lho.",
+        sun: "Biar dia fotosintesis dulu, ya.",
+        wind: "Kok ada angin sekencang ini di dalam ruangan?",
+      },
+      scramble: {
+        first: "Mau mulai dari warna apa?",
+        challenge: "Oke, sekarang gimana cara balikin susunannya?",
+        white: "Kalau saya, mulai dari bikin tanda plus putih dulu.",
+      },
+      scrambleBurst: {
+        enough: "Masih terlalu gampang?",
+        mix: "Kurang berantakan, ya?",
+        lucky: "Berharap sekali acak langsung beres?",
+      },
+      autoSolve: {
+        algorithm: "Untung ada algoritma. Sekarang coba sendiri?",
+        button: "Berani coba tanpa tombol “Selesaikan”?",
+        rematch: "Acak lagi? Kali ini giliran kamu yang menyelesaikan.",
+      },
+      manualSolve: {
+        respect: "Oke, yang ini saya akui keren.",
+        teacher: "Sepertinya saya yang harus belajar dari kamu.",
+        sides: "Enam sisi beres. Tanpa bantuan pula!",
+      },
+    },
     privacy: {
       title: "Kebijakan Privasi",
       close: "Tutup kebijakan privasi",
       terms: "Ketentuan Gemini API",
       google: "Kebijakan Privasi Google",
       sections: [
-        { title: "Menggunakan Ask AKUR", body: "Chat AI hanya untuk pengunjung berusia 18 tahun ke atas. Siapa pun bisa menggunakan perintah yang diawali dengan garis miring. Browser memproses perintah ini secara lokal tanpa mengirimkannya ke Google." },
-        { title: "Data yang diterima Google", body: "Untuk setiap jawaban AI, server mengirim pertanyaanmu, hingga lima pasang pertanyaan dan jawaban AI sebelumnya, informasi publik portofolio, serta ID publik halaman, bagian, atau proyek yang sedang kamu lihat. Dengan begitu, AI bisa memahami pertanyaan seperti “Proyek ini dibuat pakai apa?”" },
+        {
+          title: "Menggunakan AKUR Bot",
+          body: "Chat AI hanya untuk pengunjung berusia 18 tahun ke atas. " +
+            "Siapa pun bisa menggunakan perintah yang diawali dengan garis miring. " +
+            "Browser memproses perintah ini secara lokal tanpa mengirimkannya ke Google.",
+        },
+        {
+          title: "Aktivitas meja di browser ini",
+          body: "Browser ini mengingat apa saja yang sudah kamu coba di meja dan versi terakhir tiap reaksi. " +
+            "Browser juga menyimpan kapan reaksi berikutnya bisa muncul di tab ini. " +
+            "Petunjuk dan reaksi muncul di browser tanpa menghubungi Google.",
+        },
+        {
+          title: "Data yang diterima Google",
+          body: "Saat kamu mengirim pertanyaan ke AI, server meneruskannya beserta hingga lima pasang " +
+            "pertanyaan dan jawaban AI sebelumnya, informasi publik portofolio, serta ID publik halaman, " +
+            "bagian, atau proyek yang sedang kamu lihat. Jika tersedia, server juga mengirim penanda ya atau " +
+            "tidak untuk tiap interaksi dengan meja, monitor, Chrome, lampu, dan tanaman. Penanda lainnya " +
+            "mencatat apakah kamu mengacak Rubik, memakai tombol Selesaikan, atau menyelesaikannya sendiri.",
+        },
         { title: "Data yang perlu kamu jaga", body: "Hindari mengirim informasi pribadi, sensitif, atau rahasia. Chat ini menyamarkan data yang dikenali seperti email dan nomor telepon. Nama atau informasi lain dalam kalimat bisa saja luput." },
         { title: "Penggunaan pesan", body: "Google menggunakan pesan dan jawaban untuk menyediakan dan meningkatkan layanannya. Peninjau manusia juga bisa membacanya. Situs ini menyimpan riwayat di memori halaman. Memuat ulang halaman atau mengetik /clear hanya menghapus salinan lokal." },
         { title: "Lokasi dan batas permintaan", body: "Vercel memperkirakan negaramu dari alamat IP untuk memeriksa ketersediaan AI. Server juga menggunakan alamat IP untuk sementara waktu agar bisa membatasi frekuensi permintaan." },

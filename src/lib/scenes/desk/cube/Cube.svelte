@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createCubeRound, type Activity } from "$lib/chat/exploration";
   import { messages } from "$lib/i18n";
   import { onDestroy } from "svelte";
   import { orbit, swipeTurn } from "./drag";
@@ -8,7 +9,11 @@
   import type { Axis, Turn } from "./solve";
   import type { createSolver } from "./solver";
 
-  let { solve }: { solve: ReturnType<typeof createSolver>["solve"] } = $props();
+  let { solve, onResult }: {
+    solve: ReturnType<typeof createSolver>["solve"];
+    onResult: (action: Activity) => void;
+  } = $props();
+  const round = createCubeRound();
   const cube = $derived(messages().cube);
   let destroyed = false;
 
@@ -133,14 +138,18 @@
       cubies = next;
 
       if (index === moves.length) {
+        const solved = isSolved(cubies);
         active = undefined;
         frame = undefined;
-        history = isSolved(cubies) ? [] : nextHistory;
+        history = solved ? [] : nextHistory;
         busy = false;
         if (action === "kociemba") announcement = "kociemba";
         else if (action === "reverse") announcement = "reverse";
         else if (!history.length) announcement = "solved";
         else announcement = action === "manual" ? "turned" : "scrambled";
+
+        const outcome = round.finish(action, solved);
+        if (outcome) onResult(outcome);
         return;
       }
 
@@ -397,5 +406,82 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  :global(dialog[data-monitor]) .viewport {
+    --piece: min(8.8cqw, 14cqh);
+    --step: calc(var(--piece) * 1.015);
+    perspective: calc(var(--piece) * 14);
+  }
+
+  :global(dialog[data-monitor]) .face {
+    border-width: calc(var(--piece) * 0.017);
+    border-radius: 5%;
+  }
+
+  :global(dialog[data-monitor]) .sticker {
+    inset: 4.75%;
+    border-radius: 6%;
+  }
+
+  :global(dialog[data-monitor]) .actions {
+    gap: clamp(0.5rem, 2cqh, 1rem);
+    padding: 0 1rem;
+  }
+
+  :global(dialog[data-monitor]) button {
+    width: min(100%, 15rem);
+    min-height: clamp(2.75rem, 7cqh, 4rem);
+    gap: 0.75rem;
+    padding: 0.55rem 1rem;
+    font-size: clamp(1rem, 1.65cqw, 1.4rem);
+    border-radius: 0.8rem;
+  }
+
+  :global(dialog[data-monitor]) button svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+
+  :global(dialog[data-monitor]) .hint {
+    font-size: clamp(0.825rem, 1.2cqw, 1.05rem);
+  }
+
+  @container puzzle-page (aspect-ratio >= 1 / 1) and (height < 20rem) {
+    :global(dialog[data-monitor]) .actions {
+      gap: 0.25rem;
+      padding-bottom: min(4.75rem, 35cqh);
+    }
+  }
+
+  @container puzzle-page (aspect-ratio < 1 / 1) {
+    .puzzle {
+      grid-template-columns: 1fr;
+      grid-template-rows: 60% 1fr;
+      background: radial-gradient(ellipse at 50% 30%, #293946, #111923 75%);
+    }
+
+    :global(dialog[data-monitor]) .viewport {
+      --piece: min(15cqw, 9cqh);
+    }
+
+    :global(dialog[data-monitor]) .actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-items: center;
+      align-self: start;
+      width: min(100%, 34rem);
+      margin-inline: auto;
+    }
+
+    :global(dialog[data-monitor]) button {
+      justify-content: center;
+      gap: 0.45rem;
+      padding-inline: 0.4rem;
+    }
+
+    .hint {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
   }
 </style>

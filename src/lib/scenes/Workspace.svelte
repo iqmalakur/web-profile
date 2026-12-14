@@ -1,14 +1,16 @@
 <script lang="ts">
+  import { getBot } from "$lib/chat/bot-context";
   import { messages } from "$lib/i18n";
   import { lazyScene } from "./lazy-scene";
   import Monitor from "./desk/Monitor.svelte";
   import type { createWorkspace } from "./desk/workspace";
 
+  const bot = getBot();
+  const { watchDesk } = bot;
   let workspace = $state.raw<ReturnType<typeof createWorkspace>>();
   let screen: HTMLDivElement;
   let lamp: HTMLButtonElement;
   let plant: HTMLButtonElement;
-  let focused = $state(false);
   let explored = $state(false);
   let lit = $state(true);
   let dragging = $state(false);
@@ -19,43 +21,57 @@
     return (host: HTMLElement) => {
       const scene = createWorkspace(host, { screen, lamp, plant });
       workspace = scene;
-      if (focused) scene.focus(true);
 
       return () => {
         scene.destroy();
         workspace = undefined;
-        focused = false;
         lit = true;
         screen.removeAttribute("style");
       };
     };
   }
 
-  function setFocus(active: boolean) {
-    if (focused === active) return;
+  function toggleLight() {
+    if (!workspace) return;
 
-    focused = active;
-    if (active) explored = true;
-    workspace?.focus(active);
+    lit = !lit;
+    workspace.illuminate(lit);
+    bot.record(lit ? "lampOn" : "lampOff");
   }
 
-  function toggleLight() {
-    lit = !lit;
-    workspace?.illuminate(lit);
+  function activatePlant() {
+    if (!workspace) return;
+
+    workspace.rustle();
+    bot.record("plant");
+  }
+
+  function rotateByArrow(delta: number) {
+    if (!workspace) return;
+
+    workspace.rotate(delta);
+    bot.record("rotate");
   }
 
   function drag(node: HTMLElement) {
     const events = new AbortController();
     const options = { signal: events.signal };
+    const threshold = 5;
     let pointer: number | undefined;
     let lastX = 0;
+    let startX = 0;
+    let startY = 0;
+    let horizontalDrag = false;
 
     node.addEventListener("pointerdown", (event) => {
-      if (!workspace || focused || !event.isPrimary || event.button !== 0) return;
-      if (event.target instanceof Element && event.target.closest("[data-monitor-control]")) return;
+      if (!workspace || !event.isPrimary || event.button !== 0) return;
+      if (event.target instanceof Element && event.target.closest("dialog, [data-monitor-control]")) return;
 
       pointer = event.pointerId;
-      lastX = event.clientX;
+      startX = event.clientX;
+      startY = event.clientY;
+      lastX = startX;
+      horizontalDrag = false;
       dragging = false;
     }, options);
 
@@ -63,18 +79,23 @@
       if (pointer !== event.pointerId || !event.buttons) return;
 
       const delta = event.clientX - lastX;
-      if (!dragging && Math.abs(delta) < 5) return;
+      if (!dragging && Math.abs(delta) < threshold) return;
 
       dragging = true;
       if (!node.hasPointerCapture(event.pointerId)) node.setPointerCapture(event.pointerId);
       workspace?.rotate(delta * 2.5 / node.clientWidth);
       lastX = event.clientX;
+
+      const distanceX = Math.abs(event.clientX - startX);
+      const distanceY = Math.abs(event.clientY - startY);
+      horizontalDrag ||= distanceX >= threshold && distanceX > distanceY;
     }, options);
 
     function end(event: PointerEvent) {
       if (pointer !== event.pointerId) return;
       pointer = undefined;
       dragging = false;
+      if (event.type === "pointerup" && horizontalDrag) bot.record("rotate");
     }
 
     window.addEventListener("pointerup", end, options);
@@ -82,20 +103,14 @@
     return { destroy: () => events.abort() };
   }
 
-  function handleKeys(event: KeyboardEvent) {
-    if (event.key === "Escape" && focused) setFocus(false);
-  }
-
   const desk = $derived(messages().desk);
 </script>
 
-<svelte:window onkeydown={handleKeys} />
-
-<div class="workspace" class:ready={!!workspace} class:focused class:lit>
+<div class="workspace" class:ready={!!workspace} class:lit use:watchDesk>
   <div class="stage" class:dragging use:drag>
     <div class="canvas-host" use:lazyScene={load} aria-hidden="true"></div>
     <div class="screen" bind:this={screen}>
-      <Monitor {focused} onFocus={setFocus} />
+      <Monitor onExplore={() => explored = true} />
     </div>
     {#if !explored}
       <div class="screen-hint" aria-hidden="true">
@@ -112,7 +127,7 @@
     <button
       class="lamp"
       type="button"
-      hidden={!workspace || focused}
+      hidden={!workspace}
       bind:this={lamp}
       aria-label={desk.lamp}
       aria-pressed={lit}
@@ -121,22 +136,20 @@
     <button
       class="plant"
       type="button"
-      hidden={!workspace || focused}
+      hidden={!workspace}
       bind:this={plant}
       aria-label={desk.plant}
       onpointerenter={() => workspace?.rustle()}
-      onclick={() => workspace?.rustle()}
+      onclick={activatePlant}
     ></button>
   </div>
 
   <div class="controls">
-    {#if focused}
-      <button type="button" onclick={() => setFocus(false)}>← {desk.back}</button>
-    {:else if workspace}
-      <button type="button" aria-label={desk.left} onclick={() => workspace?.rotate(-0.2)}>←</button>
+    {#if workspace}
+      <button type="button" aria-label={desk.left} onclick={() => rotateByArrow(-0.2)}>←</button>
       <span class="mouse">{desk.drag}</span>
       <span class="touch">{desk.swipe}</span>
-      <button type="button" aria-label={desk.right} onclick={() => workspace?.rotate(0.2)}>→</button>
+      <button type="button" aria-label={desk.right} onclick={() => rotateByArrow(0.2)}>→</button>
     {/if}
   </div>
 </div>
@@ -154,7 +167,7 @@
     isolation: isolate;
   }
 
-  .ready:not(.focused) .stage {
+  .ready .stage {
     touch-action: pan-y pinch-zoom;
     cursor: grab;
   }
@@ -168,7 +181,7 @@
     pointer-events: none;
   }
 
-  .workspace:not(.ready):not(.focused) .canvas-host {
+  .workspace:not(.ready) .canvas-host {
     background: url("/workspace.webp") center / contain no-repeat;
   }
 
@@ -192,12 +205,6 @@
       .013794, .45395, -.022628, 0,
       0, 0, 1, 0, 0, 0, 0, 1
     );
-  }
-
-  .workspace:not(.ready).focused .screen {
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(.824);
   }
 
   .screen-hint {

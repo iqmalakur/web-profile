@@ -5,7 +5,7 @@
   const tokens = $derived(Lexer.lex(text, { gfm: false }));
 </script>
 
-<!-- Only render supported formatting. Navigation links are handled by AskAkur. -->
+<!-- Only render supported formatting. Navigation links are handled by AkurBot. -->
 {#snippet content(parts: Token[] = [])}
   {#each parts as part}
     {#if part.type === "paragraph"}
