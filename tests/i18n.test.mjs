@@ -9,8 +9,37 @@ import { id } from "../src/lib/i18n/id.ts";
 
 const pages = ["", "/projects", ...projects.map((project) => `/projects/${project.id}`)];
 
+const hintKeys = ["rotate", "monitor", "chrome", "lamp", "plant"];
+const reactionKeys = {
+  lampOff: ["power", "night", "glow"],
+  lampBurst: ["morse", "switch", "disco"],
+  plantBurst: ["innocent", "sun", "wind"],
+  autoSolve: ["algorithm", "button", "rematch"],
+  manualSolve: ["respect", "teacher", "sides"],
+};
+
 for (const [lang, text] of Object.entries({ en, id })) {
   const prefix = lang === "id" ? "/id" : "";
+
+  test(`${lang} has the complete, distinct AKUR Bot comment inventory`, () => {
+    const { hints, reactions } = text.chat;
+    const lines = [...Object.values(hints), ...Object.values(reactions).flatMap(Object.values)];
+
+    assert.deepEqual(Object.keys(hints), hintKeys);
+    assert.deepEqual(Object.keys(reactions), Object.keys(reactionKeys));
+    for (const [key, variants] of Object.entries(reactionKeys)) {
+      assert.deepEqual(Object.keys(reactions[key]), variants);
+    }
+    assert.ok(lines.every((line) => line.trim().length > 0));
+    assert.equal(new Set(lines.map((line) => line.trim())).size, 20);
+    assert.match(hints.chrome, /Chrome/);
+    assert.doesNotMatch(hints.chrome, /rubik|cube|kubus/i);
+    const { algorithm, button, rematch } = reactions.autoSolve;
+    assert.match(algorithm, lang === "id" ? /coba sendiri\?/ : /try it yourself\?/);
+    assert.match(button, lang === "id" ? /Berani coba/ : /Up for a round/);
+    assert.ok(button.includes(`“${text.cube.solve}”`));
+    assert.match(rematch, lang === "id" ? /giliran kamu/ : /Your turn to solve/);
+  });
 
   for (const path of pages) {
     const url = prefix + path || "/";
@@ -33,6 +62,16 @@ for (const [lang, text] of Object.entries({ en, id })) {
       assert.ok(html.includes(`hreflang="en" href="${path || "/"}"`));
       assert.ok(html.includes(`hreflang="id" href="/id${path}"`));
       assert.ok(html.includes(text.nav.invitation));
+      assert.match(html, /<button\b[^>]*aria-label="AKUR Bot"[^>]*aria-keyshortcuts="\/"/);
+      assert.match(html, /<dialog\b[^>]*aria-label="AKUR Bot"/);
+      const privacy = html.match(/<dialog\b[^>]*aria-labelledby="akur-bot-privacy-title"[^>]*>[\s\S]*?<\/dialog>/)?.[0];
+      assert.ok(privacy, "Privacy dialog is present");
+      for (const { title, body } of text.chat.privacy.sections) {
+        assert.ok(privacy.includes(`<h3>${title}</h3>`), title);
+        assert.ok(privacy.includes(`<p>${body}</p>`), title);
+      }
+      assert.match(privacy, lang === "id" ? /tanpa menghubungi Google/ : /without contacting Google/);
+      assert.match(privacy, lang === "id" ? /penanda ya atau tidak/ : /yes-or-no values/);
       assert.doesNotMatch(html, /\[object Object\]/);
 
       if (project) {

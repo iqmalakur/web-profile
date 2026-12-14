@@ -8,11 +8,26 @@ import { projects } from "../src/lib/content/projects.ts";
 import { profile } from "../src/lib/content/profile.ts";
 
 const env = { GEMINI_API_KEY: "test-only", VERCEL: "1" };
+const unexplored = {
+  rotate: false,
+  monitor: false,
+  chrome: false,
+  lamp: false,
+  plant: false,
+  scramble: false,
+  autoSolve: false,
+  manualSolve: false,
+};
 
 function readPortfolio(prompt) {
   const match = prompt.match(/<portfolio format="json"><!\[CDATA\[([\s\S]*?)\]\]><\/portfolio>/);
   assert.ok(match, "Missing portfolio data in the XML prompt");
   return JSON.parse(match[1].replaceAll("]]]]><![CDATA[>", "]]>"));
+}
+
+function readExploration(prompt) {
+  const match = prompt.match(/<exploration format="json">([^<]*)<\/exploration>/);
+  return match ? JSON.parse(match[1]) : undefined;
 }
 
 function exampleReply(prompt, question) {
@@ -64,16 +79,43 @@ test("technical questions about a documented feature stay in scope", () => {
   assert.match(answer, /Kociemba/);
 });
 
+test("prompt distinguishes unknown history from recorded interactions", () => {
+  const unknown = systemPrompt("en");
+  const untouched = systemPrompt("en", undefined, unexplored);
+  const explored = { ...unexplored, rotate: true, chrome: true, scramble: true, autoSolve: true };
+  const prompt = systemPrompt("id", undefined, explored);
+
+  assert.match(unknown, /<exploration status="unknown" \/>/);
+  assert.equal(readExploration(unknown), undefined);
+  assert.deepEqual(readExploration(untouched), unexplored);
+  assert.deepEqual(readExploration(prompt), explored);
+  assert.match(prompt, /A false flag means no action was recorded here/);
+  assert.match(prompt, /Never infer a visitor's skill/);
+  assert.match(prompt, /<condition>rotate is true and monitor is false<\/condition>/);
+  assert.match(prompt, /<condition>autoSolve is true and manualSolve is false<\/condition>/);
+  assert.match(prompt, /<condition>chrome is false or history is unknown<\/condition>/);
+  assert.match(prompt, /<condition>chrome is true and plant is false<\/condition>/);
+});
+
 test("prompt and questions distinguish the brand from the assistant", () => {
   const prompt = systemPrompt("en");
   const brand = chatPayload("What does AKUR mean?", [], "en");
-  const assistant = chatPayload("What is Ask AKUR?", [], "en");
+  const assistant = chatPayload("What is AKUR Bot?", [], "en");
 
   assert.equal(brand.question, "What does {brand} mean?");
-  assert.equal(assistant.question, "What is Ask {brand}?");
-  assert.match(prompt, /Use Ask \{brand\} only when referring to the assistant/);
+  assert.equal(assistant.question, "What is {brand} Bot?");
+  assert.match(prompt, /Use \{brand\} Bot only when referring to the assistant/);
   assert.match(prompt, /answer directly about \{brand\} without introducing the assistant/);
   assert.match(prompt, /Explain the brand's origin only when asked/);
+});
+
+test("assistant identity answers introduce AKUR Bot without explaining the brand", () => {
+  const prompt = systemPrompt("id");
+
+  const reply = exampleReply(prompt, "AKUR Bot itu apa?");
+
+  assert.equal(reply.answer, "Saya AKUR Bot, asisten yang bisa menjawab pertanyaan tentang portofolio Iqmal.");
+  assert.deepEqual(reply.links, []);
 });
 
 test("brand origin answers explicitly name the two words behind AKUR", () => {
@@ -170,6 +212,7 @@ test("streams only visible text and masks identity in context, question and hist
   assert.match(payload, /\{name\}/);
   assert.match(payload, /\{email\}/);
   const instructions = JSON.parse(payload).systemInstruction.parts[0].text;
+  assert.equal(readExploration(instructions), undefined);
   assert.match(instructions, /\{last_name\}/);
   assert.match(instructions, /\{nickname\}/);
   assert.match(instructions, /\{brand\}/);
@@ -183,6 +226,47 @@ test("streams only visible text and masks identity in context, question and hist
   assert.equal(portfolio.contact.email, "{email}");
   assert.equal("phone" in portfolio.contact, !!profile.contacts.phone.value.trim());
   for (const project of projects) assert.ok(payload.includes(project.name));
+});
+
+test("AI questions carry only the approved exploration fields in the prompt", async () => {
+  const exploration = { ...unexplored, rotate: true, lamp: true, scramble: true, manualSolve: true };
+  const payload = chatPayload("Apa lagi yang bisa dicoba?", [], "id", undefined, exploration);
+  const req = request({ ...payload, extra: "private-storage-metadata" });
+  let sent;
+
+  const response = await handleChat(req, env, async (_, options) => {
+    sent = JSON.parse(options.body);
+    return new Response(null, { status: 429 });
+  });
+
+  assert.equal(response.status, 429);
+  assert.deepEqual(payload.exploration, exploration);
+  assert.deepEqual(readExploration(sent.systemInstruction.parts[0].text), exploration);
+  assert.deepEqual(sent.contents, [{ role: "user", parts: [{ text: payload.question }] }]);
+  assert.doesNotMatch(JSON.stringify(sent), /private-storage-metadata/);
+});
+
+test("invalid exploration is rejected before inference", async () => {
+  const invalid = [
+    { rotate: true },
+    { ...unexplored, timestamp: 123 },
+    { ...unexplored, rotate: "false" },
+    { ...unexplored, manualSolve: 0 },
+    Object.values(unexplored),
+    null,
+  ];
+  let calls = 0;
+  const send = async () => {
+    calls++;
+    return new Response(null, { status: 429 });
+  };
+
+  for (const exploration of invalid) {
+    const response = await handleChat(request({ exploration }), env, send);
+
+    assert.equal(response.status, 400);
+  }
+  assert.equal(calls, 0);
 });
 
 test("rejects invalid and out-of-region requests before inference", async () => {
@@ -244,6 +328,7 @@ test("client masks questions and up to five AI turns, skipping local commands", 
   assert.equal(payload.question, "{brand} itu apa?");
   assert.equal(payload.active, "about");
   assert.equal("adult" in payload, false);
+  assert.equal("exploration" in payload, false);
 });
 
 test("server masks raw visitor details again and drops unknown page IDs", async () => {

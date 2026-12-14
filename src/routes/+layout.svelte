@@ -5,12 +5,15 @@
   import BrandMark from "$lib/brand/BrandMark.svelte";
   import LanguageSwitch from "$lib/components/LanguageSwitch.svelte";
   import MobileMenu from "$lib/components/MobileMenu.svelte";
-  import AskAkur from "$lib/chat/AskAkur.svelte";
+  import { provideBot } from "$lib/chat/bot-context";
+  import AkurBot from "$lib/chat/AkurBot.svelte";
   import { contacts, profile, socialLinks as socials } from "$lib/content/profile";
   import { href, locale, messages } from "$lib/i18n";
   import "../style.css";
 
   let { children }: { children: Snippet } = $props();
+  provideBot();
+
   const nav = $derived(messages().nav);
   const home = $derived(href("/"));
   const links = $derived([
@@ -138,7 +141,7 @@
   </div>
 </footer>
 
-<AskAkur section={activeHash} />
+<AkurBot section={activeHash} />
 
 <style>
   .site-header {

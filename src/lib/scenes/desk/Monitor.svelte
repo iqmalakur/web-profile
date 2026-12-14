@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getBot } from "$lib/chat/bot-context";
   import { messages } from "$lib/i18n";
   import { onMount, tick } from "svelte";
   import Cube from "./cube/Cube.svelte";
@@ -11,6 +12,7 @@
     onFocus: (active: boolean) => void;
   } = $props();
 
+  const bot = getBot();
   type App = "code" | "chrome";
   let active = $state<App>("code");
   let opened = $state(false);
@@ -19,9 +21,14 @@
   onMount(solver.mount);
 
   function select(app: App) {
+    const activating = !focused;
+    const openingChrome = app === "chrome" && active !== "chrome";
     if (app === "chrome") opened = true;
     active = app;
     onFocus(true);
+
+    if (activating) bot.record("monitor");
+    if (openingChrome) bot.record("chrome");
   }
 
   async function enter(app: App) {

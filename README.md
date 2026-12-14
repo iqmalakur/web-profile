@@ -18,10 +18,11 @@ pnpm test:i18n
 pnpm preview
 ```
 
-## Ask AKUR
+## AKUR Bot
 
-The terminal works without a key. Type `/` for suggestions. `/about`,
-`/projects`, `/skills`, and `/contact` show information in the terminal.
+The terminal works without a key. Press `/` to open it and focus the input
+without changing your draft. Type `/` in the input for command suggestions.
+`/about`, `/projects`, `/skills`, and `/contact` show information in the terminal.
 `/goto projects` moves to the work section. `/clear` clears the conversation.
 Minimizing keeps the conversation in memory. Reloading discards it.
 
@@ -54,9 +55,21 @@ The allowlist lives in `src/lib/server/regions.ts`. If a country is outside
 the list or cannot be determined, visitors can still use slash commands.
 The local Vite server runs without Vercel geolocation.
 
+AKUR Bot can hint at desk features you haven’t tried and react to actions
+such as switching off the lamp or solving the cube. Hints can take you back
+to the desk. Hints and reactions run in the browser without a chat request.
+Local storage remembers completed actions, hints shown and the last wording
+used for each reaction. Session storage tracks comment limits and timing
+within the tab, including across reloads. If storage is unavailable, AKUR Bot
+keeps its memory for the current page load.
+
 Natural-language questions, including the example buttons, use Gemini.
 The server builds context from the public portfolio, the active section or
-project ID and up to five recent AI exchanges. Suggested destinations are
+project ID and up to five recent AI exchanges. Only AI questions can carry
+desk activity to Gemini. When available, it receives eight yes-or-no values
+for rotating the desk, opening the monitor, opening Chrome, interacting with
+the lamp, interacting with the plant, scrambling the cube, solving it
+automatically and solving it by hand. Suggested destinations are
 resolved to local links and opened only when the visitor clicks them.
 The browser and server mask recognized details before forwarding messages.
 Only public profile tokens are restored for display. Filtering can miss

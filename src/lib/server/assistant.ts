@@ -1,12 +1,19 @@
 import { maskIdentity } from "../chat/identity.ts";
 import { destinationIds } from "../chat/commands.ts";
+import { isExploration, type Exploration } from "../chat/exploration.ts";
 import { systemPrompt } from "./prompts.ts";
 import { regionStatus } from "./regions.ts";
 import type { Locale } from "../i18n/paths.ts";
 
 type Environment = Record<string, string | undefined>;
 type Turn = { question: string; answer: string };
-type Payload = { lang: Locale; question: string; history: Turn[]; active?: string };
+type Payload = {
+  lang: Locale;
+  question: string;
+  history: Turn[];
+  active?: string;
+  exploration?: Exploration;
+};
 
 // Best effort per warm instance. Use a platform rate limit for a shared quota.
 const clients = new Map<string, { count: number; until: number }>();
@@ -34,7 +41,8 @@ function validQuestion(text: string) {
 function valid(data: Payload) {
   return (data?.lang === "id" || data.lang === "en") &&
     validQuestion(data.question) && Array.isArray(data.history) && data.history.length <= 5 &&
-    data.history.every((turn) => validQuestion(turn?.question) && validText(turn?.answer, 2400));
+    data.history.every((turn) => validQuestion(turn?.question) && validText(turn?.answer, 2400)) &&
+    (data.exploration === undefined || isExploration(data.exploration));
 }
 
 // Only stream the answer, never provider metadata, reasoning or raw errors.
@@ -106,7 +114,7 @@ export async function handleChat(request: Request, env: Environment, send = fetc
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt(data.lang, active) }] },
+        systemInstruction: { parts: [{ text: systemPrompt(data.lang, active, data.exploration) }] },
         contents,
         generationConfig: { maxOutputTokens: 500, temperature: 0.3 },
       }),

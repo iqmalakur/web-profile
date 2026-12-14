@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { getBot } from "$lib/chat/bot-context";
+  import { createCubeRound } from "$lib/chat/exploration";
   import { messages } from "$lib/i18n";
   import { onDestroy } from "svelte";
   import { orbit, swipeTurn } from "./drag";
@@ -9,6 +11,8 @@
   import type { createSolver } from "./solver";
 
   let { solve }: { solve: ReturnType<typeof createSolver>["solve"] } = $props();
+  const bot = getBot();
+  const round = createCubeRound();
   const cube = $derived(messages().cube);
   let destroyed = false;
 
@@ -133,14 +137,18 @@
       cubies = next;
 
       if (index === moves.length) {
+        const solved = isSolved(cubies);
         active = undefined;
         frame = undefined;
-        history = isSolved(cubies) ? [] : nextHistory;
+        history = solved ? [] : nextHistory;
         busy = false;
         if (action === "kociemba") announcement = "kociemba";
         else if (action === "reverse") announcement = "reverse";
         else if (!history.length) announcement = "solved";
         else announcement = action === "manual" ? "turned" : "scrambled";
+
+        const outcome = round.finish(action, solved);
+        if (outcome) bot.record(outcome);
         return;
       }
 

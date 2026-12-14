@@ -21,16 +21,72 @@ export const id: typeof en = {
     localPrompt: "Ketik / untuk melihat perintah",
     localTitle: "Perintah lokal",
     localHint: "Ketik /help untuk melihat semua perintah.",
-    notice: "Pesanmu dikirim ke Google untuk menghasilkan jawaban. Jangan bagikan informasi pribadi atau sensitif. Kalau usiamu belum 18 tahun, mohon jangan gunakan chat AI ini.",
+    notice: "Pertanyaanmu dan informasi tentang aktivitas meja yang sudah kamu coba dikirim ke Google " +
+      "untuk menghasilkan jawaban. Jangan bagikan informasi pribadi atau sensitif. " +
+      "Kalau usiamu belum 18 tahun, mohon jangan gunakan chat AI ini.",
     learnMore: "Selengkapnya",
+    dismissComment: "Tutup komentar",
+    returnToDesk: "Kembali ke meja",
+    hints: {
+      rotate: "Mau lihat meja tadi dari samping?",
+      monitor: "Kode di monitor tadi bisa kamu lihat lebih dekat, lho.",
+      chrome: "Coba buka Chrome di monitor tadi. Ada yang bisa kamu mainkan 👀",
+      lamp: "Lampu meja tadi bisa kamu matikan, lho.",
+      plant: "Coba sentuh daun tanaman di meja tadi 🌱",
+    },
+    reactions: {
+      lampOff: {
+        power: "Nah, sekarang lebih hemat listrik.",
+        night: "Mode malam versi manual.",
+        glow: "Sekarang giliran monitornya yang bersinar.",
+      },
+      lampBurst: {
+        morse: "Lagi kirim kode Morse?",
+        switch: "Kasihan saklarnya 😭",
+        disco: "Tinggal pasang musik, jadi disko.",
+      },
+      plantBurst: {
+        innocent: "Tanamannya nggak salah apa-apa, lho.",
+        sun: "Biar dia fotosintesis dulu, ya.",
+        wind: "Kok ada angin sekencang ini di dalam ruangan?",
+      },
+      autoSolve: {
+        algorithm: "Untung ada algoritma. Sekarang coba sendiri?",
+        button: "Berani coba tanpa tombol “Selesaikan”?",
+        rematch: "Acak lagi? Kali ini giliran kamu yang menyelesaikan.",
+      },
+      manualSolve: {
+        respect: "Oke, yang ini saya akui keren.",
+        teacher: "Sepertinya saya yang harus belajar dari kamu.",
+        sides: "Enam sisi beres. Tanpa bantuan pula!",
+      },
+    },
     privacy: {
       title: "Kebijakan Privasi",
       close: "Tutup kebijakan privasi",
       terms: "Ketentuan Gemini API",
       google: "Kebijakan Privasi Google",
       sections: [
-        { title: "Menggunakan Ask AKUR", body: "Chat AI hanya untuk pengunjung berusia 18 tahun ke atas. Siapa pun bisa menggunakan perintah yang diawali dengan garis miring. Browser memproses perintah ini secara lokal tanpa mengirimkannya ke Google." },
-        { title: "Data yang diterima Google", body: "Untuk setiap jawaban AI, server mengirim pertanyaanmu, hingga lima pasang pertanyaan dan jawaban AI sebelumnya, informasi publik portofolio, serta ID publik halaman, bagian, atau proyek yang sedang kamu lihat. Dengan begitu, AI bisa memahami pertanyaan seperti “Proyek ini dibuat pakai apa?”" },
+        {
+          title: "Menggunakan AKUR Bot",
+          body: "Chat AI hanya untuk pengunjung berusia 18 tahun ke atas. " +
+            "Siapa pun bisa menggunakan perintah yang diawali dengan garis miring. " +
+            "Browser memproses perintah ini secara lokal tanpa mengirimkannya ke Google.",
+        },
+        {
+          title: "Aktivitas meja di browser ini",
+          body: "Browser ini mengingat aktivitas meja yang sudah kamu lakukan, petunjuk yang sudah muncul, " +
+            "dan versi reaksi terakhir. Browser juga mencatat seberapa sering komentar muncul selama sesi tab. " +
+            "Petunjuk dan reaksi muncul di browser tanpa menghubungi Google.",
+        },
+        {
+          title: "Data yang diterima Google",
+          body: "Saat kamu mengirim pertanyaan ke AI, server meneruskannya beserta hingga lima pasang " +
+            "pertanyaan dan jawaban AI sebelumnya, informasi publik portofolio, serta ID publik halaman, " +
+            "bagian, atau proyek yang sedang kamu lihat. Jika tersedia, server juga mengirim penanda ya atau " +
+            "tidak untuk tiap interaksi dengan meja, monitor, Chrome, lampu, dan tanaman. Penanda lainnya " +
+            "mencatat apakah kamu mengacak Rubik, memakai tombol Selesaikan, atau menyelesaikannya sendiri.",
+        },
         { title: "Data yang perlu kamu jaga", body: "Hindari mengirim informasi pribadi, sensitif, atau rahasia. Chat ini menyamarkan data yang dikenali seperti email dan nomor telepon. Nama atau informasi lain dalam kalimat bisa saja luput." },
         { title: "Penggunaan pesan", body: "Google menggunakan pesan dan jawaban untuk menyediakan dan meningkatkan layanannya. Peninjau manusia juga bisa membacanya. Situs ini menyimpan riwayat di memori halaman. Memuat ulang halaman atau mengetik /clear hanya menghapus salinan lokal." },
         { title: "Lokasi dan batas permintaan", body: "Vercel memperkirakan negaramu dari alamat IP untuk memeriksa ketersediaan AI. Server juga menggunakan alamat IP untuk sementara waktu agar bisa membatasi frekuensi permintaan." },

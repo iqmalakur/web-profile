@@ -1,4 +1,5 @@
 import { destinationLink, type Link } from "./commands.ts";
+import { isExploration, type Exploration } from "./exploration.ts";
 import { maskIdentity, restoreIdentity } from "./identity.ts";
 import type { Locale } from "../i18n/paths.ts";
 
@@ -19,12 +20,25 @@ export async function availability(): Promise<Availability> {
   return "unknown";
 }
 
-export function chatPayload(question: string, turns: Turn[], lang: Locale, active?: string) {
+export function chatPayload(
+  question: string,
+  turns: Turn[],
+  lang: Locale,
+  active?: string,
+  exploration?: Exploration,
+) {
   const history = turns.filter((turn) => turn.remote).slice(-5).map((turn) => ({
     question: maskIdentity(turn.question),
     answer: maskIdentity(turn.answer).slice(0, 2400),
   }));
-  return { question: maskIdentity(question), history, lang, active };
+
+  return {
+    question: maskIdentity(question),
+    history,
+    lang,
+    active,
+    ...(isExploration(exploration) ? { exploration: { ...exploration } } : {}),
+  };
 }
 
 // Link targets are IDs in the site's own directory. Never turn model text into an arbitrary URL.

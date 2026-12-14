@@ -5,11 +5,16 @@
   import { page } from "$app/state";
   import { locale, messages } from "$lib/i18n";
   import ChatAnswer from "./ChatAnswer.svelte";
+  import BotBubble from "./BotBubble.svelte";
+  import { getBot } from "./bot-context";
   import { activeDestination, completions, localReply } from "./commands";
   import { availability, chatPayload, parseAnswer, type Availability, type Turn } from "./conversation";
   import "./terminal.css";
 
   let { section }: { section: string } = $props();
+  const botName = "AKUR Bot";
+  const bot = getBot();
+  const { blink } = bot;
   const shortcuts = ["about", "projects", "skills", "contact"] as const;
   const copy = $derived(messages().chat);
   let panel: HTMLDialogElement;
@@ -37,9 +42,24 @@
   }
 
   function open() {
+    bot.dismiss();
     panel.showModal();
     input?.focus({ preventScroll: true });
     if (!request) void refreshStatus();
+  }
+
+  function openShortcut(event: KeyboardEvent) {
+    if (event.key !== "/" || event.defaultPrevented || event.isComposing || event.repeat) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    if (document.querySelector("dialog[open]")) return;
+
+    const target = event.composedPath()[0];
+    if (target instanceof HTMLElement && (
+      target.isContentEditable || target.closest('input, textarea, select, [role="textbox"], [role="combobox"]')
+    )) return;
+
+    event.preventDefault();
+    open();
   }
 
   function clear() {
@@ -74,7 +94,9 @@
 
     if (!reply && status === "checking") return;
     const active = activeDestination(page.url.pathname, section);
-    const payload = !reply && enabled ? chatPayload(question, turns, lang, active) : undefined;
+    const payload = !reply && enabled
+      ? chatPayload(question, turns, lang, active, bot.snapshot())
+      : undefined;
     draft = "";
     selected = 0;
     void tick().then(() => input?.focus({ preventScroll: true }));
@@ -131,11 +153,12 @@
 
   function handleKey(event: KeyboardEvent) {
     event.stopPropagation();
+    if (event.key === "/" && event.repeat) event.preventDefault();
     if (event.isComposing || !options.length) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       selected = (selected + (event.key === "ArrowUp" ? -1 : 1)) % options.length;
-      panel.querySelector(`#ask-option-${selected}`)?.scrollIntoView({ block: "nearest" });
+      panel.querySelector(`#akur-bot-option-${selected}`)?.scrollIntoView({ block: "nearest" });
     } else if (event.key === "Tab" && !event.shiftKey && draft !== options[selected].command) {
       event.preventDefault();
       complete(options[selected].command);
@@ -150,6 +173,8 @@
   }
 </script>
 
+<svelte:window onkeydown={openShortcut} />
+
 {#snippet terminalIcon()}
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -158,16 +183,21 @@
   </svg>
 {/snippet}
 
-<button class="ask-launcher" aria-haspopup="dialog" aria-label="Ask AKUR" onclick={open}>
-  {@render terminalIcon()} <span>Ask AKUR</span>
+<BotBubble />
+<button class="akur-bot-launcher" aria-haspopup="dialog" aria-label={botName}
+  aria-keyshortcuts="/" onclick={open}>
+  {#key $blink}
+    {@render terminalIcon()}
+  {/key}
+  <span>{botName}</span>
 </button>
 
-<dialog class="ask-terminal" bind:this={panel} aria-label="Ask AKUR"
+<dialog class="akur-bot-terminal" bind:this={panel} aria-label={botName}
   onclick={(event) => { if (event.target === panel) panel.close(); }}
   onkeydown={(event) => event.stopPropagation()}>
   <div class="terminal-body">
     <header>
-      {@render terminalIcon()} <strong>Ask AKUR</strong>
+      {@render terminalIcon()} <strong>{botName}</strong>
       <button aria-label={copy.clear} title={copy.clear} onclick={clear}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-linecap="round" stroke-width="1.7" aria-hidden="true">
@@ -215,9 +245,9 @@
     </div>
     <form onsubmit={(event) => { event.preventDefault(); void submit(); }}>
       {#if options.length}
-        <div class="suggestions" id="ask-commands" role="listbox" aria-label={copy.commands.help}>
+        <div class="suggestions" id="akur-bot-commands" role="listbox" aria-label={copy.commands.help}>
           {#each options as option, i (option.command)}
-            <button type="button" id="ask-option-{i}" role="option" aria-selected={selected === i}
+            <button type="button" id="akur-bot-option-{i}" role="option" aria-selected={selected === i}
               tabindex="-1" onclick={() => option.command === "/goto" ? complete("/goto") : submit(option.command)}>
               <strong>{option.command}</strong>{option.description}
             </button>
@@ -228,8 +258,8 @@
         <span aria-hidden="true">❯</span>
         <input bind:this={input} bind:value={draft} aria-label={prompt} placeholder={prompt}
           role="combobox" aria-autocomplete="list" aria-expanded={options.length > 0}
-          aria-controls={options.length ? "ask-commands" : undefined}
-          aria-activedescendant={options.length ? "ask-option-" + selected : undefined}
+          aria-controls={options.length ? "akur-bot-commands" : undefined}
+          aria-activedescendant={options.length ? "akur-bot-option-" + selected : undefined}
           maxlength="500" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"
           oninput={() => selected = 0} onkeydown={handleKey} />
         {#if request}
@@ -253,12 +283,12 @@
   </div>
 </dialog>
 
-<dialog class="ask-terminal ask-policy" bind:this={policy} aria-labelledby="ask-privacy-title"
+<dialog class="akur-bot-terminal akur-bot-policy" bind:this={policy} aria-labelledby="akur-bot-privacy-title"
   onclick={(event) => { if (event.target === policy) policy.close(); }}
   onkeydown={(event) => event.stopPropagation()}>
   <div class="terminal-body">
     <header>
-      {@render terminalIcon()} <strong id="ask-privacy-title">{copy.privacy.title}</strong>
+      {@render terminalIcon()} <strong id="akur-bot-privacy-title">{copy.privacy.title}</strong>
       <button aria-label={copy.privacy.close} onclick={() => policy.close()}>×</button>
     </header>
     <div class="transcript">
