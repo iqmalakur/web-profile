@@ -20,6 +20,7 @@
   let dock: HTMLDivElement;
   let launcher: HTMLButtonElement;
   let panel: HTMLDialogElement;
+  let opening = false;
   let input = $state<HTMLInputElement>();
   let log: HTMLDivElement;
   let draft = $state("");
@@ -51,14 +52,18 @@
   });
 
   async function open() {
+    if (opening || panel.open) return;
     bot.dismiss();
     const modal = $monitor;
     if (modal?.open) {
+      opening = true;
       await new Promise<void>((resolve) => {
         modal.addEventListener("close", () => resolve(), { once: true });
-        modal.close();
+        if (modal.requestClose) modal.requestClose();
+        else modal.close();
       });
       await tick();
+      opening = false;
       launcher.focus({ preventScroll: true });
     }
     panel.showModal();

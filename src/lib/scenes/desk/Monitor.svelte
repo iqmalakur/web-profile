@@ -12,7 +12,10 @@
   const bot = getBot();
   const { monitor } = bot;
   let modal: HTMLDialogElement;
+  let frame: HTMLDivElement;
   let desktop: HTMLDivElement;
+  let zoom: Animation | undefined;
+  let closing = $state(false);
   let opener: HTMLElement | null;
   type App = "code" | "chrome";
   let active = $state<App>("code");
@@ -20,9 +23,48 @@
   let windowPane: HTMLDivElement;
   const solver = createSolver();
   onMount(solver.mount);
-  onDestroy(() => monitor.set(null));
+  onDestroy(() => {
+    zoom?.cancel();
+    monitor.set(null);
+  });
+
+  function deskTransform() {
+    // Reuse the live WebGL projection, including the tilt after rotating the desk.
+    const screen = modal.parentElement!;
+    const stage = screen.parentElement!.getBoundingClientRect();
+    const style = getComputedStyle(screen);
+    const target = modal.getBoundingClientRect();
+    const width = parseFloat(style.width);
+    const height = parseFloat(style.height);
+    const x = stage.left + parseFloat(style.left) - (target.left + target.width / 2);
+    const y = stage.top + parseFloat(style.top) - (target.top + target.height / 2);
+
+    // Undo the screen's centering translation before mapping the dialog to its plane.
+    const projection = new DOMMatrix().translate(width / 2, height / 2)
+      .multiply(new DOMMatrix(style.transform));
+    return `translate(${x}px, ${y}px) ${projection} scale(${width / target.width}, ${height / target.height})`;
+  }
+
+  function animateZoom(opening: boolean) {
+    // A quick Escape can reverse an entrance that is still in progress.
+    const current = getComputedStyle(frame).transform;
+    zoom?.cancel();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const desk = deskTransform();
+    zoom = frame.animate(
+      { transform: opening ? [desk, "none"] : [current, desk] },
+      {
+        duration: opening ? 420 : 320,
+        easing: opening ? "cubic-bezier(.22,.8,.22,1)" : "cubic-bezier(.45,0,.3,1)",
+        fill: opening ? "none" : "forwards",
+      },
+    );
+    return zoom;
+  }
 
   async function select(app: App) {
+    if (closing) return;
     const activating = !modal.open;
     if (!activating && app === active) return;
 
@@ -33,8 +75,9 @@
       onExplore();
       bot.dismiss();
       // Move the live desktop so the editor and puzzle keep their state.
-      modal.append(desktop);
+      frame.append(desktop);
       modal.showModal();
+      animateZoom(true);
       $monitor = modal;
     }
 
@@ -43,8 +86,24 @@
     windowPane.focus({ preventScroll: true });
   }
 
-  async function backToDesk() {
+  function minimize(event: Event) {
+    event.preventDefault();
+    if (closing) return;
+    closing = true;
+    const animation = animateZoom(false);
+    if (animation) animation.onfinish = closeMonitor;
+    else closeMonitor();
+  }
+
+  function closeMonitor() {
     modal.before(desktop);
+    modal.close();
+  }
+
+  async function backToDesk() {
+    zoom?.cancel();
+    closing = false;
+    if (desktop.parentElement === frame) modal.before(desktop);
     $monitor = null;
     bot.dismiss();
     await tick();
@@ -74,7 +133,7 @@
         <div class="page">
           <Cube
             solve={solver.solve}
-            onResult={(action) => bot.record(action, { silent: !modal.open || active !== "chrome" })}
+            onResult={(action) => bot.record(action, { silent: closing || !modal.open || active !== "chrome" })}
           />
         </div>
       </div>
@@ -94,17 +153,30 @@
   </div>
 </div>
 
-<dialog data-monitor bind:this={modal} closedby="any" onclose={backToDesk} aria-label={desk.apps}>
-  <button type="button" class="minimize" aria-label={desk.back} title={desk.back} onclick={() => modal.close()}>
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-      <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-    </svg>
-  </button>
+<dialog
+  data-monitor
+  bind:this={modal}
+  class:closing
+  closedby="any"
+  onkeydown={(event) => { if (event.key === "Escape" && !event.defaultPrevented) minimize(event); }}
+  oncancel={minimize}
+  onclose={backToDesk}
+  aria-label={desk.apps}
+>
+  <div class="frame" bind:this={frame}>
+    <button type="button" class="minimize" aria-label={desk.back} title={desk.back} onclick={minimize}>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+        <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
 </dialog>
 
 <style>
   :global(html:has(dialog[data-monitor][open])) {
     overflow: hidden;
+    scrollbar-gutter: stable;
+    background-color: #100d0b;
   }
 
   dialog {
@@ -119,6 +191,13 @@
     border: none;
     margin: auto;
     padding: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     background: #181a20;
     border-radius: clamp(0.6rem, 1vw, 1rem);
@@ -128,6 +207,22 @@
   dialog::backdrop {
     background: #100d0bc2;
     backdrop-filter: blur(5px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog::backdrop {
+      transition: opacity 300ms ease;
+    }
+
+    dialog.closing::backdrop {
+      opacity: 0;
+    }
+
+    @starting-style {
+      dialog[open]::backdrop {
+        opacity: 0;
+      }
+    }
   }
 
   .desktop {
