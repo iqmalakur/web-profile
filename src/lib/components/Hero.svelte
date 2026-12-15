@@ -21,7 +21,7 @@
           {home.viewWork} <span aria-hidden="true">↓</span>
         </a>
         {#if github}
-          <a class="text-link light" href={github.href}>
+          <a class="text-link light" href={github.href} target="_blank" rel="noopener">
             {github.label} <span aria-hidden="true">↗</span>
           </a>
         {/if}

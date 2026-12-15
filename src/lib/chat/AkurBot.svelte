@@ -261,7 +261,15 @@
                 <span role="status">{copy.thinking}</span>
               {/if}
               {#each turn.links ?? [] as link}
-                <a class:destination={turn.remote || !turn.answer} href={link.href} onclick={() => panel.close()}>{link.label} ↗</a>
+                {@const url = new URL(link.href, page.url)}
+                {@const external = /^https?:$/.test(url.protocol) && url.origin !== page.url.origin}
+                <a
+                  class:destination={turn.remote || !turn.answer}
+                  href={link.href}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener" : undefined}
+                  onclick={() => panel.close()}
+                >{link.label} ↗</a>
               {/each}
             </div>
           </div>

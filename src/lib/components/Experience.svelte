@@ -12,7 +12,7 @@
   <div class="section-heading">
     <h2 id="experience-heading">{messages().nav.experience}<span aria-hidden="true">.</span></h2>
     {#if linkedin}
-      <a class="text-link" href={linkedin.href}>
+      <a class="text-link" href={linkedin.href} target="_blank" rel="noopener">
         {linkedin.label} <span aria-hidden="true">↗</span>
       </a>
     {/if}
@@ -26,7 +26,7 @@
           <h3>{entry.role}</h3>
           <p class="organization">
             {#if entry.organization.website}
-              <a href={entry.organization.website}>
+              <a href={entry.organization.website} target="_blank" rel="noopener">
                 {entry.organization.name} <span aria-hidden="true">↗</span>
               </a>
             {:else}

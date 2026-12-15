@@ -98,7 +98,9 @@
 
 {#snippet socialLinks()}
   {#each socials as link (link.href)}
-    <a href={link.href}>{link.label} <span aria-hidden="true">↗</span></a>
+    <a href={link.href} target="_blank" rel="noopener">
+      {link.label} <span aria-hidden="true">↗</span>
+    </a>
   {/each}
 {/snippet}
 

@@ -36,7 +36,7 @@
       <h1>{project.name}</h1>
       <p class="lead">{project.summary[lang]}</p>
       {#if primaryLink}
-        <a class="button primary-link" href={primaryLink.href}>
+        <a class="button primary-link" href={primaryLink.href} target="_blank" rel="noopener">
           {primaryLink.label[lang]}
           <span aria-hidden="true">{primaryLink.type === "download" ? "↓" : "↗"}</span>
         </a>
@@ -71,7 +71,7 @@
           <ul class="link-list">
             {#each resourceLinks as link (link.href)}
               <li>
-                <a href={link.href}>
+                <a href={link.href} target="_blank" rel="noopener">
                   {link.label[lang]} <span aria-hidden="true">{link.type === "download" ? "↓" : "↗"}</span>
                 </a>
               </li>
