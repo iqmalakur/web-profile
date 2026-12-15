@@ -51,6 +51,34 @@
     return () => panel.before(dock);
   });
 
+  function trackVisualViewport(dialog: HTMLDialogElement) {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+
+    const update = () => {
+      const { height, offsetTop } = viewport;
+      if (!height) return;
+
+      // The keyboard can resize and pan the visible area within the layout viewport.
+      const top = Math.max(0, offsetTop);
+      const bottom = Math.max(0, window.innerHeight - top - height);
+      dialog.style.setProperty("--akur-viewport-top", `${top}px`);
+      dialog.style.setProperty("--akur-viewport-bottom", `${bottom}px`);
+      dialog.style.setProperty("--akur-viewport-height", `${height}px`);
+    };
+
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }
+
   async function open() {
     if (opening || panel.open) return;
     bot.dismiss();
@@ -217,7 +245,7 @@
   </button>
 </div>
 
-<dialog class="akur-bot-terminal" bind:this={panel} aria-label={botName}
+<dialog class="akur-bot-terminal" bind:this={panel} aria-label={botName} {@attach trackVisualViewport}
   onclick={(event) => { if (event.target === panel) panel.close(); }}
   onkeydown={(event) => event.stopPropagation()}>
   <div class="terminal-body">
@@ -276,17 +304,17 @@
         {/each}
       </div>
     </div>
+    {#if options.length}
+      <div class="suggestions" id="akur-bot-commands" role="listbox" aria-label={copy.commands.help}>
+        {#each options as option, index (option.command)}
+          <button type="button" id="akur-bot-option-{index}" role="option" aria-selected={selected === index}
+            tabindex="-1" onclick={() => option.command === "/goto" ? complete("/goto") : submit(option.command)}>
+            <strong>{option.command}</strong>{option.description}
+          </button>
+        {/each}
+      </div>
+    {/if}
     <form onsubmit={(event) => { event.preventDefault(); void submit(); }}>
-      {#if options.length}
-        <div class="suggestions" id="akur-bot-commands" role="listbox" aria-label={copy.commands.help}>
-          {#each options as option, i (option.command)}
-            <button type="button" id="akur-bot-option-{i}" role="option" aria-selected={selected === i}
-              tabindex="-1" onclick={() => option.command === "/goto" ? complete("/goto") : submit(option.command)}>
-              <strong>{option.command}</strong>{option.description}
-            </button>
-          {/each}
-        </div>
-      {/if}
       <div class="prompt">
         <span aria-hidden="true">❯</span>
         <input bind:this={input} bind:value={draft} aria-label={prompt} placeholder={prompt}
