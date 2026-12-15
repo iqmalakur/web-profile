@@ -85,8 +85,9 @@ to each server instance. Use platform controls for a shared limit.
 
 ## Languages
 
-English uses the original URLs. Indonesian adds `/id` before each path, for
-example `/id/projects/panara`. Both languages share the same Svelte routes.
+Indonesian is the default and uses unprefixed URLs, such as `/projects/panara`.
+English uses `/en`, for example `/en/projects/panara`. Both languages share
+the same Svelte routes.
 The language switch preserves the current page, query string, and fragment.
 
 Edit interface copy in `src/lib/i18n/en.ts` and `src/lib/i18n/id.ts`.

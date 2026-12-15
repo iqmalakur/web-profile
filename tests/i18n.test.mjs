@@ -29,7 +29,7 @@ const reactionKeys = {
 };
 
 for (const [lang, text] of Object.entries({ en, id })) {
-  const prefix = lang === "id" ? "/id" : "";
+  const prefix = lang === "en" ? "/en" : "";
 
   test(`${lang} has the complete, distinct AKUR Bot comment inventory`, () => {
     const { hints, reactions } = text.chat;
@@ -73,8 +73,8 @@ for (const [lang, text] of Object.entries({ en, id })) {
         `<a href="${prefix || "/"}#experience"[^>]*>\\s*${text.nav.experience}\\s*</a>`, "g",
       );
       assert.equal(header.match(experienceLink)?.length, 2, "Localized desktop and mobile experience links");
-      assert.ok(html.includes(`hreflang="en" href="${path || "/"}"`));
-      assert.ok(html.includes(`hreflang="id" href="/id${path}"`));
+      assert.ok(html.includes(`hreflang="id" href="${path || "/"}"`));
+      assert.ok(html.includes(`hreflang="en" href="/en${path}"`));
       assert.ok(html.includes(text.nav.invitation));
       assert.match(html, /<button\b[^>]*aria-label="AKUR Bot"[^>]*aria-keyshortcuts="\/"/);
       assert.match(html, /<dialog\b[^>]*aria-label="AKUR Bot"/);

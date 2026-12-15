@@ -164,8 +164,8 @@ test("navigation example ends with separate buttons after a complete reply", () 
     `You can explore ${profile.nickname}'s selected work or browse the full catalog.`,
   );
   assert.deepEqual(links, [
-    { label: "Selected work", href: "/#work" },
-    { label: "All projects", href: "/projects" },
+    { label: "Selected work", href: "/en#work" },
+    { label: "All projects", href: "/en/projects" },
   ]);
 });
 
@@ -261,7 +261,7 @@ test("experience is localized and masked independently of the optional desk snap
     assert.equal(result.answer, "Senja Solutions.");
     assert.deepEqual(result.links, [{
       label: lang === "id" ? "Pengalaman" : "Experience",
-      href: lang === "id" ? "/id#experience" : "/#experience",
+      href: lang === "id" ? "/#experience" : "/en#experience",
     }]);
   }
 });
@@ -413,9 +413,9 @@ test("server masks raw visitor details again and drops unknown page IDs", async 
 test("only explicit valid destination IDs create navigation buttons", () => {
   assert.deepEqual(parseAnswer("Panara", "id").links, []);
   assert.deepEqual(parseAnswer("Lihat di sini. [[go:project:panara]][[go:project:panara]][[go:https://untrusted.example]]", "id"), {
-    answer: "Lihat di sini.", links: [{ label: "Panara", href: "/id/projects/panara" }],
+    answer: "Lihat di sini.", links: [{ label: "Panara", href: "/projects/panara" }],
   });
-  assert.equal(parseAnswer("See [[go:skills]]", "en").links[0].href, "/#skills");
+  assert.equal(parseAnswer("See [[go:skills]]", "en").links[0].href, "/en#skills");
   assert.equal(parseAnswer("See [[go:proj", "en", true).answer, "See");
   assert.equal(parseAnswer("{brand} dari {last_na", "id", true).answer, "AKUR dari");
   assert.equal(parseAnswer("{brand} dari {last_name}, bagian dari {name}.", "id").answer,

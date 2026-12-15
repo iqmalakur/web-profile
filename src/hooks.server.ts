@@ -6,6 +6,6 @@ export const handle: Handle = ({ event, resolve }) => {
 
   return resolve(event, {
     transformPageChunk: ({ html }) =>
-      html.replace('<html lang="en">', `<html lang="${locale}">`),
+      html.replace('<html lang="id">', `<html lang="${locale}">`),
   });
 };

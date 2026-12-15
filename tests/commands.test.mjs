@@ -25,11 +25,11 @@ test("handles slash commands locally and rejects invalid destinations", () => {
   assert.match(localReply("/help", "en").text, /\/goto/);
   assert.match(localReply("/about", "en").text, /Iqmal Akbar Kurnia/);
   assert.deepEqual(localReply("/clear", "id"), { text: "", clear: true });
-  assert.equal(localReply("/goto home", "id").navigate, "/id");
-  assert.equal(localReply(" /GOTO   PROJECTS ", "en").navigate, "/#work");
-  assert.equal(localReply("/goto about", "id").navigate, "/id#about");
-  assert.equal(localReply("/goto skills", "id").navigate, "/id#skills");
-  assert.equal(localReply("/goto contact", "id").navigate, "/id#contact");
+  assert.equal(localReply("/goto home", "id").navigate, "/");
+  assert.equal(localReply(" /GOTO   PROJECTS ", "en").navigate, "/en#work");
+  assert.equal(localReply("/goto about", "id").navigate, "/#about");
+  assert.equal(localReply("/goto skills", "id").navigate, "/#skills");
+  assert.equal(localReply("/goto contact", "id").navigate, "/#contact");
   assert.equal(localReply("/goto", "id").links.length, 6);
   assert.equal(localReply("/goto https://example.com", "en").text, en.chat.unknown);
   assert.equal(localReply("/goto home now", "en").text, en.chat.unknown);
@@ -49,7 +49,7 @@ test("leaves localized examples and other natural-language requests to the AI", 
 });
 
 test("provides portfolio details through the local commands", () => {
-  assert.equal(localReply("/projects", "id").links[0].href, "/id/projects/panara");
+  assert.equal(localReply("/projects", "id").links[0].href, "/projects/panara");
   assert.match(localReply("/skills", "en").text, /TypeScript/);
   const contact = localReply("/contact", "id");
   for (const { href } of socialLinks) {
@@ -59,7 +59,7 @@ test("provides portfolio details through the local commands", () => {
 });
 
 test("lists experience locally and navigates only on the explicit goto command", () => {
-  for (const [lang, copy, href] of [["en", en, "/#experience"], ["id", id, "/id#experience"]]) {
+  for (const [lang, copy, href] of [["en", en, "/en#experience"], ["id", id, "/#experience"]]) {
     const destination = { label: copy.nav.experience, href };
     assert.deepEqual(completions("/exp", lang), [
       { command: "/experience", description: copy.chat.commands.experience },
@@ -90,9 +90,9 @@ test("converts allowlisted destination IDs to localized links and back", () => {
     "home", "about", "experience", "projects", "skills", "contact", "catalog",
     ...projects.map(({ id }) => `project:${id}`),
   ]);
-  assert.deepEqual(destinationLink("project:panara", "id"), { label: "Panara", href: "/id/projects/panara" });
-  assert.deepEqual(destinationLink("catalog", "id"), { label: id.projects.all, href: "/id/projects" });
-  assert.deepEqual(destinationLink("projects", "en"), { label: en.home.work, href: "/#work" });
+  assert.deepEqual(destinationLink("project:panara", "id"), { label: "Panara", href: "/projects/panara" });
+  assert.deepEqual(destinationLink("catalog", "id"), { label: id.projects.all, href: "/projects" });
+  assert.deepEqual(destinationLink("projects", "en"), { label: en.home.work, href: "/en#work" });
 
   for (const lang of ["en", "id"]) {
     for (const destination of destinationIds) {
@@ -106,9 +106,18 @@ test("rejects unknown IDs and only exposes recognized active destinations", () =
   for (const id of ["/projects/panara", "https://example.com", "constructor", "project:unknown", "project:panara?private"]) {
     assert.equal(destinationLink(id, "en"), undefined);
   }
-  for (const path of ["/unknown", "/projects/unknown", "/id/projects/panara?private", "/id/projects/panara#work", "/projects/panara/extra", "//projects/panara"]) {
+  const invalidPaths = [
+    "/unknown",
+    "/projects/unknown",
+    "/en/projects/panara?private",
+    "/en/projects/panara#work",
+    "/english/projects/panara",
+    "/projects/panara/extra",
+    "//projects/panara",
+  ];
+  for (const path of invalidPaths) {
     assert.equal(activeDestination(path, "#work"), undefined);
   }
-  assert.equal(activeDestination("/id", "#private"), undefined);
-  assert.equal(activeDestination("/id/projects/panara", "#private"), "project:panara");
+  assert.equal(activeDestination("/en", "#private"), undefined);
+  assert.equal(activeDestination("/en/projects/panara", "#private"), "project:panara");
 });

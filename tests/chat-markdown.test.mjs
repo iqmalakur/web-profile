@@ -38,7 +38,7 @@ test("renders emphasis while keeping the navigation button separate", () => {
   assert.match(html, /<em[^>]*>frontend<\/em> dan <em[^>]*>backend<\/em>\./);
   assert.equal(html.match(/<p\b/g)?.length, 2);
   assert.doesNotMatch(html, /\*|\[\[go:/);
-  assert.equal(links[0].href, "/id#about");
+  assert.equal(links[0].href, "/#about");
 });
 
 test("renders lists with nested emphasis and literal inline code", () => {

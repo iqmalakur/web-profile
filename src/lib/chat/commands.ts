@@ -3,7 +3,7 @@ import { projects } from "../content/projects.ts";
 import { skillGroups } from "../content/skills.ts";
 import { en } from "../i18n/en.ts";
 import { id } from "../i18n/id.ts";
-import { localizedPath, type Locale } from "../i18n/paths.ts";
+import { localizedPath, stripLocalePrefix, type Locale } from "../i18n/paths.ts";
 import { contacts, profile } from "../content/profile.ts";
 
 export type Link = { label: string; href: string };
@@ -72,7 +72,7 @@ export function destinationLink(id: string, lang: Locale): Link | undefined {
 }
 
 export function activeDestination(pathname: string, hash: string): string | undefined {
-  const path = localizedPath(pathname, "en");
+  const path = stripLocalePrefix(pathname);
   if (hash === "#contact") return "contact";
   if (path === "/") {
     return Object.keys(sections).find((section) => isSection(section) && sections[section] === hash);
